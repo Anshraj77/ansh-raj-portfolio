@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Mail, Phone } from 'lucide-react'
 import { ContactForm, CopyEmailButton } from '@/components/contact-form'
 import { GithubRepos } from '@/components/github-repos'
@@ -33,7 +34,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={.15} className="hero-aside">
             <div className="folio-kicker"><span className="pulse-dot" /> Available for meaningful work</div>
-            <div className="signal-orbit" aria-hidden="true"><div className="signal-core">AR</div><span className="orbit-label label-one">ANALYSE</span><span className="orbit-label label-two">BUILD</span><span className="orbit-label label-three">ALIGN</span></div>
+            <div className="portrait-frame"><Image src="/ansh-raj-portrait.jpg" alt="Ansh Raj" fill priority sizes="(max-width: 900px) 272px, 30vw" className="portrait-photo" /></div>
             <strong>Clear thinking. Useful systems.</strong>
             <p>From workflow mapping and task tracking to local LLM integration and testing.</p>
             <ul className="mini-list"><li><span>Based in</span> Bengaluru, India</li><li><span>Education</span> B.Tech CSE (ML)</li><li><span>CGPA</span> 8.53</li></ul>
