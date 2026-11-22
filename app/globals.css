@@ -153,6 +153,7 @@ button { cursor: pointer; }
 .contact-panel::after { content: 'HELLO'; position: absolute; right: -1rem; bottom: -3.9rem; color: rgba(255,255,255,.035); font-family: var(--serif); font-size: clamp(9rem, 23vw, 19rem); line-height: 1; pointer-events: none; }
 .contact-panel > * { position: relative; z-index: 1; }
 .contact-panel .eyebrow, .contact-panel .eyebrow::before { color: var(--accent); }
+.contact-panel .button:not(.button-primary) { color: var(--paper); border-color: color-mix(in srgb, var(--paper) 42%, transparent); }
 .contact-panel h2 { margin: .8rem 0; font-size: clamp(2.6rem, 5vw, 4.5rem); line-height: .9; }
 .contact-panel p { color: color-mix(in srgb, var(--paper) 72%, transparent); }
 .contact-methods { display: grid; gap: .6rem; margin-top: 1.5rem; }
