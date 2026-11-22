@@ -1,0 +1,2 @@
+import Link from 'next/link'
+export default function NotFound() { return <main className="container grid min-h-screen place-content-center text-center"><span className="eyebrow mx-auto">404</span><h1 className="display my-4 text-6xl">This page isn’t here.</h1><p className="text-muted">Let’s get you back to the portfolio.</p><Link className="button button-primary mx-auto mt-6" href="/">Go home</Link></main> }

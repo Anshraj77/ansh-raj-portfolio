@@ -1,0 +1,24 @@
+---
+title: What I learned integrating local LLMs with Ollama
+description: A practical note on fitting locally hosted LLM calls into an application workflow.
+---
+
+<span className="eyebrow">Note · 2026</span>
+
+# What I learned integrating local LLMs with Ollama
+
+In an AI-integrated healthcare application, I worked with locally hosted LLMs through Ollama REST APIs. The valuable part was not only choosing a model; it was making the request and response fit the application workflow.
+
+## Start with the flow
+
+Before connecting a model, I mapped the route from user input to validation, API call, response handling and the next state in the app. That made it easier to discuss requirements and test the integration with the team.
+
+## Compare against the requirement
+
+I evaluated Llama 3.2, Qwen, Gemma and Nemotron against application requirements. A model is only useful when the surrounding workflow can validate inputs and handle its outputs clearly.
+
+## Document the handoffs
+
+Process flows and technical documentation helped describe what should happen at each step. This made debugging and workflow validation more focused when the integration needed changes.
+
+[View the CareConnect AI case study →](/projects/careconnect-ai)
