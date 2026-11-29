@@ -1,5 +1,6 @@
 export const site = {
   name: 'Ansh Raj',
+  location: 'Bengaluru, India',
   title: 'Project Coordination | Business Analysis | AI & Software Engineering',
   description:
     'Portfolio of Ansh Raj — turning stakeholder needs into clear plans and AI-powered software.',
@@ -10,11 +11,20 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/ansh-raj-953672244/',
 }
 
+export const education = {
+  degree: 'B.Tech in Computer Science & Engineering (Machine Learning)',
+  school: 'Centurion University of Technology and Management, Bhubaneswar',
+  period: '2022–2026',
+  cgpa: '8.53',
+}
+
 export type Project = {
   slug: string
   title: string
   eyebrow: string
   summary: string
+  cover: string
+  artworkDescription: string
   tags: string[]
   tech: string[]
   problem: string
@@ -33,6 +43,8 @@ export const projects: Project[] = [
     eyebrow: 'AI-powered healthcare application',
     summary:
       'A healthcare app workflow that brings locally hosted LLM capabilities into an Android experience.',
+    cover: '/careconnect-cover.webp',
+    artworkDescription: 'Concept illustration of a purple Android phone next to a translucent medical cross',
     tags: ['AI/LLM', 'Full Stack', 'Process/Documentation'],
     tech: ['Python', 'Java', 'Android Studio', 'Ollama', 'REST APIs', 'LLMs'],
     problem:
@@ -46,7 +58,7 @@ export const projects: Project[] = [
       'Explored computer-vision and pose-estimation workflows for posture analysis, movement tracking and fall detection with the team.',
     ],
     outcome:
-      'Created documented, testable paths between app inputs, locally hosted models and user-facing responses. [PLACEHOLDER: add project screenshots or demo link.]',
+      'Created documented, testable paths between app inputs, locally hosted models and user-facing responses.',
     learned:
       'I learned that a useful AI feature depends as much on validation, response states and clear handoffs as on the model choice.',
     github: 'https://github.com/Anshraj77',
@@ -58,6 +70,8 @@ export const projects: Project[] = [
     eyebrow: 'CT scan classification study',
     summary:
       'An end-to-end exploration of classifying CT scans as Normal, Benign or Malignant.',
+    cover: '/lung-study-cover.webp',
+    artworkDescription: 'Concept illustration of translucent lungs divided by orange imaging planes',
     tags: ['Machine Learning', 'Process/Documentation'],
     tech: ['Python', 'OpenCV', 'Scikit-learn', 'CNN', 'SVM', 'Random Forest'],
     problem:
@@ -71,7 +85,7 @@ export const projects: Project[] = [
       'Documented the workflow and model evaluation process for clear review and iteration.',
     ],
     outcome:
-      'Produced a structured comparison of several classification approaches. [PLACEHOLDER: add evaluation results, screenshots or demo link.]',
+      'Produced a structured comparison of several classification approaches.',
     learned:
       'I learned to treat model selection as a traceable process: define the data path, compare approaches and document how decisions are made.',
     github: 'https://github.com/Anshraj77',

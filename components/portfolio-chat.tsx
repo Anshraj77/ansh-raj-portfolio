@@ -1,41 +1,147 @@
 'use client'
 
-import { MessageCircle, Send, X } from 'lucide-react'
-import { FormEvent, useState } from 'react'
+import Link from 'next/link'
+import { MessageSquare, Plus, Send, Sparkles, X } from 'lucide-react'
+import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
+import { chatPrompts, MAX_CHAT_MESSAGES, MAX_QUESTION_LENGTH, type ChatMessage, type ChatReply } from '@/lib/chat-shared'
 
-type Message = { role: 'assistant' | 'user'; text: string }
+type ChatEntry = ChatMessage & Pick<Partial<ChatReply>, 'mode' | 'source'>
+type ChatControl = { openChat: (question?: string) => void; dialogId: string }
+const ChatContext = createContext<ChatControl | null>(null)
 
-const welcome = 'Ask about my experience, projects, skills, education or how I work. I answer only from this portfolio.'
-
-function answer(question: string) {
-  const q = question.toLowerCase()
-  if (/(experience|intern|fixify|intuitive)/.test(q)) return 'I interned as an AI Engineer at Intuitive Robotics (Apr–Sep 2026) and as a Full Stack Developer at Fixify (Jul–Sep 2025). At Fixify, I helped translate customer and vendor workflows into technical requirements and tasks.'
-  if (/(careconnect|health|ollama|llm)/.test(q)) return 'CareConnect AI is an AI-powered healthcare app project. I contributed to locally hosted LLM integration through Ollama REST APIs, validation, response handling, process flows and technical documentation.'
-  if (/(lung|cancer|machine learning|ml)/.test(q)) return 'My lung cancer detection project explored CT scan classification as Normal, Benign or Malignant. I used Python, OpenCV and Scikit-learn, comparing HOG + GLCM features with SVM, Random Forest, KNN and CNN approaches.'
-  if (/(skill|stack|technology|tech)/.test(q)) return 'My skills include Python, Java, SQL, React.js, Node.js, Flask, REST APIs, LLMs, Ollama, QLoRA, Jira, requirement gathering, workflow analysis, process mapping and testing. AWS, Azure and CI/CD are foundational; Jenkins is conceptual.'
-  if (/(education|degree|college|cgpa)/.test(q)) return 'I am completing a B.Tech in CSE (Machine Learning) at Centurion University of Technology and Management, Bhubaneswar (2022–2026), with a CGPA of 8.53.'
-  if (/(work|process|approach|requirement)/.test(q)) return 'My working process is: gather requirements, document scope and flows, build and test, then track and report. I focus on making stakeholder needs clear enough for a team to act on.'
-  if (/(contact|email|phone|hire)/.test(q)) return 'You can reach me at anshr8872@gmail.com or +91-8539996277. I am open to opportunities in project coordination, business analysis, and AI & software engineering.'
-  return 'I can help with information that appears on this portfolio. Try asking about my experience, CareConnect AI, the lung cancer detection project, skills, education or how I work.'
+export function ChatButton({ children, ...props }: Omit<ComponentProps<'button'>, 'onClick'>) {
+  const chat = useContext(ChatContext)
+  return <button {...props} type="button" aria-haspopup="dialog" aria-controls={chat?.dialogId} onClick={() => chat?.openChat()}>{children}</button>
 }
 
-export function PortfolioChat() {
+export function ChatQuestions() {
+  const chat = useContext(ChatContext)
+  return (
+    <div className="assistant-questions">
+      <p>Try asking</p>
+      {chatPrompts.map((question) => (
+        <button key={question} type="button" aria-haspopup="dialog" aria-controls={chat?.dialogId} onClick={() => chat?.openChat(question)}>
+          <MessageSquare size={17} aria-hidden="true" /> {question}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function PortfolioChat({ children, modelConfigured }: { children: ReactNode; modelConfigured: boolean }) {
+  const id = useId()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const inputField = useRef<HTMLInputElement>(null)
+  const log = useRef<HTMLDivElement>(null)
+  const pending = useRef(false)
   const [open, setOpen] = useState(false)
-  const [messages, setMessages] = useState<Message[]>([{ role: 'assistant', text: welcome }])
+  const [messages, setMessages] = useState<ChatEntry[]>([])
   const [input, setInput] = useState('')
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const question = input.trim()
-    if (!question) return
-    setMessages((items) => [...items, { role: 'user', text: question }, { role: 'assistant', text: answer(question) }])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const element = dialog.current
+    if (!element) return
+    if (open && !element.open) {
+      element.showModal()
+      inputField.current?.focus()
+    }
+  }, [open])
+
+  useEffect(() => {
+    const element = log.current
+    if (open && element) element.scrollTop = element.scrollHeight
+  }, [open, messages, busy, error])
+
+  async function send(question: string) {
+    const content = question.trim()
+    if (!content || content.length > MAX_QUESTION_LENGTH || pending.current) return
+    pending.current = true
+    const conversation: ChatEntry[] = [...messages, { role: 'user', content }]
+    setMessages(conversation)
     setInput('')
+    setError('')
+    setBusy(true)
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: conversation.slice(-MAX_CHAT_MESSAGES).map(({ role, content }) => ({ role, content })) }),
+        signal: AbortSignal.timeout(26_000),
+      })
+      const result = await response.json().catch(() => null) as (ChatReply & { error?: string }) | null
+      if (!response.ok || !result?.answer) {
+        throw new Error(result?.error || (response.status === 429 ? 'Chat is busy. Try again in a minute.' : 'Chat is temporarily unavailable. Try again.'))
+      }
+      setMessages([...conversation, { role: 'assistant', content: result.answer, mode: result.mode, source: result.source }])
+    } catch (failure) {
+      setMessages(conversation.slice(0, -1))
+      setInput((draft) => draft || content)
+      setError(failure instanceof Error && failure.name === 'Error' ? failure.message : 'The chat could not connect. Try again.')
+    } finally {
+      pending.current = false
+      setBusy(false)
+    }
   }
-  return <>
-    {open && <section className="chat-window" aria-label="Ask my portfolio">
-      <div className="chat-heading"><div><h2>Ask my portfolio</h2><p>Answers are limited to this site.</p></div><button className="icon-button" aria-label="Close chat" onClick={() => setOpen(false)}><X size={15} /></button></div>
-      <div className="chat-messages" aria-live="polite">{messages.map((message, index) => <div key={index} className={`message ${message.role === 'user' ? 'user' : ''}`}>{message.text}</div>)}</div>
-      <form className="chat-form" onSubmit={send}><input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask a question…" aria-label="Your question" /><button aria-label="Send question"><Send size={15} /></button></form>
-    </section>}
-    <button className="chat-toggle" onClick={() => setOpen(!open)} aria-expanded={open}><MessageCircle size={16} /> Ask my portfolio</button>
-  </>
+
+  function openChat(question?: string) {
+    setOpen(true)
+    if (question) void send(question)
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (input.trim()) void send(input)
+  }
+
+  function startOver() {
+    setMessages([])
+    setInput('')
+    setError('')
+    inputField.current?.focus()
+  }
+
+  return (
+    <ChatContext.Provider value={{ openChat, dialogId: id }}>
+      {children}
+      <ChatButton className="chat-toggle" aria-expanded={open}><Sparkles size={18} aria-hidden="true" /> Ask Ansh’s AI</ChatButton>
+      <dialog ref={dialog} id={id} className="chat-window" aria-labelledby={`${id}-title`} onClose={() => setOpen(false)}
+        onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
+        <div className="chat-content">
+          <header className="chat-heading">
+            <span className="chat-mark"><Sparkles size={20} aria-hidden="true" /></span>
+            <div><h2 id={`${id}-title`}>Ansh’s portfolio assistant</h2><p>{modelConfigured ? 'AI chat' : 'Portfolio guide mode'}</p></div>
+            <div className="chat-actions">
+              {messages.length > 0 && <button type="button" className="icon-button" aria-label="Start a new chat" disabled={busy} onClick={startOver}><Plus size={18} /></button>}
+              <button type="button" className="icon-button" aria-label="Close chat" onClick={() => dialog.current?.close()}><X size={18} /></button>
+            </div>
+          </header>
+          <div ref={log} className="chat-messages" role="log" aria-label="Conversation" aria-live="polite">
+            <div className="message assistant">
+              {modelConfigured ? 'Hi! Ask me about Ansh’s projects, experience, or anything you’re curious about.' : 'Hi! I can share highlights from Ansh’s projects, experience, and skills.'}
+            </div>
+            {messages.length === 0 && <div className="chat-suggestions">{chatPrompts.map((question) => (
+              <button key={question} type="button" onClick={() => void send(question)}>{question}</button>
+            ))}</div>}
+            {messages.map((message, index) => (
+              <div key={index} className={`message ${message.role}`}>
+                {message.mode === 'guide' && <span className="message-label">Portfolio guide</span>}
+                <p>{message.content}</p>
+                {message.source && <Link href={message.source.href} onClick={() => dialog.current?.close()}>{message.source.label}</Link>}
+              </div>
+            ))}
+            {busy && <div className="message assistant typing" role="status"><span /><span /><span /><span className="sr-only">Waiting for a reply</span></div>}
+            {error && <p className="chat-error" role="alert">{error}</p>}
+          </div>
+          <form className="chat-form" onSubmit={submit}>
+            <input ref={inputField} value={input} maxLength={MAX_QUESTION_LENGTH} onChange={(event) => setInput(event.target.value)} placeholder="Ask a question…" aria-label="Your question" />
+            <button type="submit" disabled={busy || !input.trim()} aria-label="Send question"><Send size={17} /></button>
+          </form>
+          {modelConfigured && <p className="chat-note">Chat messages are sent to OpenAI. Keep personal details out of the chat.</p>}
+        </div>
+      </dialog>
+    </ChatContext.Provider>
+  )
 }

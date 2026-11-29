@@ -1,0 +1,56 @@
+import { certifications, education, experiences, notes, projects, site, skills, workSteps } from './content'
+import type { ChatReply } from './chat-shared'
+
+export const portfolioContext = JSON.stringify({
+  name: site.name,
+  focus: site.title,
+  location: site.location,
+  contact: { email: site.email, github: site.github, linkedin: site.linkedin },
+  education,
+  projects,
+  experiences,
+  skills,
+  notes,
+  certifications,
+  workSteps: workSteps.map(([, title, detail]) => ({ title, detail })),
+})
+
+export function portfolioGuide(question: string): ChatReply {
+  const text = question.toLowerCase()
+  const [robotics, fixify] = experiences
+  const [careconnect, lungStudy] = projects
+
+  function reply(answer: string, label: string, href: string): ChatReply {
+    return { answer, mode: 'guide', source: { label, href } }
+  }
+
+  if (/intuitive|robotics/.test(text)) {
+    return reply(`Ansh was an ${robotics.role} at ${robotics.company} (${robotics.period}). ${robotics.bullets.slice(0, 2).join(' ')}`, 'Read experience', '/#experience')
+  }
+  if (/fixify|vendor|crm/.test(text)) {
+    return reply(`Ansh was a ${fixify.role} at ${fixify.company} (${fixify.period}). ${fixify.bullets.slice(0, 2).join(' ')}`, 'Read experience', '/#experience')
+  }
+  if (/careconnect|ollama|\bllms?\b|healthcare/.test(text)) {
+    return reply(`${careconnect.summary} ${careconnect.role.replace(/^I contributed/, 'Ansh contributed')}`, 'Open CareConnect AI', `/projects/${careconnect.slug}`)
+  }
+  if (/lung|cancer|\bct scan/.test(text)) {
+    return reply(`${lungStudy.summary} ${lungStudy.approach.slice(1, 3).join(' ')}`, 'Open the CT classification study', `/projects/${lungStudy.slug}`)
+  }
+  if (/skill|stack|language|technolog/.test(text)) {
+    const toolkit = skills.filter(({ name }) => ['Programming', 'Development', 'AI & automation'].includes(name))
+    return reply(toolkit.map(({ name, items }) => `${name} — ${items.join(', ')}.`).join('\n\n'), 'See all skills', '/#skills')
+  }
+  if (/educat|universit|cgpa|degree|college/.test(text)) {
+    return reply(`${education.degree}, ${education.period}, from ${education.school}. CGPA ${education.cgpa}.`, 'View résumé', '/resume')
+  }
+  if (/contact|email|hire|linkedin|availab|reach/.test(text)) {
+    return reply(`Ansh is open to opportunities in AI engineering, software development, business analysis and project coordination. You can reach him at ${site.email}.`, 'Get in touch', '/#contact')
+  }
+  if (/experience|intern/.test(text)) {
+    return reply(experiences.map(({ role, company, period }) => `${role} at ${company} (${period})`).join('\n'), 'Read experience', '/#experience')
+  }
+  if (/project|built|build|portfolio/.test(text)) {
+    return reply(projects.map(({ title, summary }) => `${title} — ${summary}`).join('\n\n'), 'Explore projects', '/#projects')
+  }
+  return reply('Live AI is unavailable. The portfolio guide can share highlights about Ansh’s internships, CareConnect AI, the CT classification study, his skills, education, or contact details.', 'Browse the portfolio', '/')
+}
