@@ -16,12 +16,19 @@ export const portfolioContext = JSON.stringify({
 })
 
 export function portfolioGuide(question: string): ChatReply {
-  const text = question.toLowerCase()
+  const text = question.trim().toLowerCase()
   const [robotics, fixify] = experiences
   const [careconnect, lungStudy] = projects
 
   function reply(answer: string, label: string, href: string): ChatReply {
     return { answer, mode: 'guide', source: { label, href } }
+  }
+
+  if (/^(?:hi|hello|hey)(?:\s+there)?[!.? ]*$/.test(text)) {
+    return { mode: 'guide', answer: 'Hi! What would you like to know about Ansh? You can ask about his projects, experience, or skills.' }
+  }
+  if (/^(?:thanks|thank you|thanks a lot)[!. ]*$/.test(text)) {
+    return { mode: 'guide', answer: 'You’re welcome! Feel free to ask another question about Ansh’s work.' }
   }
 
   if (/intuitive|robotics/.test(text)) {
@@ -52,5 +59,5 @@ export function portfolioGuide(question: string): ChatReply {
   if (/project|built|build|portfolio/.test(text)) {
     return reply(projects.map(({ title, summary }) => `${title} — ${summary}`).join('\n\n'), 'Explore projects', '/#projects')
   }
-  return reply('Live AI is unavailable. The portfolio guide can share highlights about Ansh’s internships, CareConnect AI, the CT classification study, his skills, education, or contact details.', 'Browse the portfolio', '/')
+  return reply('I can help with questions about Ansh’s work. Try asking what he built at Intuitive Robotics, how CareConnect AI works, or how to get in touch.', 'Browse the portfolio', '/')
 }
