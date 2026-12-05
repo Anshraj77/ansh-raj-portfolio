@@ -4,7 +4,7 @@ export const site = {
   title: 'Project Coordination | Business Analysis | AI & Software Engineering',
   description:
     'Portfolio of Ansh Raj — turning stakeholder needs into clear plans and AI-powered software.',
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://anshraj.dev',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://ansh-raj-portfolio-vert.vercel.app',
   email: 'anshr8872@gmail.com',
   phone: '+91-8539996277',
   github: 'https://github.com/Anshraj77',
