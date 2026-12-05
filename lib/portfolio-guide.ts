@@ -18,7 +18,9 @@ export const portfolioContext = JSON.stringify({
 export function portfolioGuide(question: string): ChatReply {
   const text = question.trim().toLowerCase()
   const [robotics, fixify] = experiences
-  const [careconnect, lungStudy] = projects
+  const careconnect = projects.find(({ slug }) => slug === 'careconnect-ai')
+  const lungStudy = projects.find(({ slug }) => slug === 'lung-cancer-detection')
+  const whykart = projects.find(({ slug }) => slug === 'whykart')
 
   function reply(answer: string, label: string, href: string): ChatReply {
     return { answer, mode: 'guide', source: { label, href } }
@@ -37,10 +39,13 @@ export function portfolioGuide(question: string): ChatReply {
   if (/fixify|vendor|crm/.test(text)) {
     return reply(`Ansh was a ${fixify.role} at ${fixify.company} (${fixify.period}). ${fixify.bullets.slice(0, 2).join(' ')}`, 'Read experience', '/#experience')
   }
-  if (/careconnect|ollama|\bllms?\b|healthcare/.test(text)) {
+  if (whykart && /why[\s-]?kart|y[\s-]?cart|e[\s-]?commerce|storefront/.test(text)) {
+    return reply(`${whykart.summary} ${whykart.status}.`, 'Open WhyKart', `/projects/${whykart.slug}`)
+  }
+  if (careconnect && /careconnect|ollama|\bllms?\b|healthcare/.test(text)) {
     return reply(`${careconnect.summary} ${careconnect.role.replace(/^I contributed/, 'Ansh contributed')}`, 'Open CareConnect AI', `/projects/${careconnect.slug}`)
   }
-  if (/lung|cancer|\bct scan/.test(text)) {
+  if (lungStudy && /lung|cancer|\bct scan/.test(text)) {
     return reply(`${lungStudy.summary} ${lungStudy.approach.slice(1, 3).join(' ')}`, 'Open the CT classification study', `/projects/${lungStudy.slug}`)
   }
   if (/skill|stack|language|technolog/.test(text)) {

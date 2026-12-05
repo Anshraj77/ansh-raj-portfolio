@@ -4,7 +4,7 @@ export const MAX_CHAT_MESSAGES = 9
 
 export const chatPrompts = [
   'What did Ansh build at Intuitive Robotics?',
-  'Tell me about CareConnect AI.',
+  'How does WhyKart recommend products?',
   'What skills does Ansh bring to a team?',
 ]
 

@@ -1,11 +1,11 @@
 'use client'
 
 import { Command } from 'cmdk'
-import { FileText, FolderKanban, Home, Mail, Search, StickyNote } from 'lucide-react'
+import { FileText, FlaskConical, FolderKanban, Home, Keyboard, Mail, Search, StickyNote } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 const pages = [
-  ['Home', '/', Home], ['Projects', '/#projects', FolderKanban], ['Notes', '/notes', StickyNote], ['Resume', '/resume', FileText], ['Contact', '/#contact', Mail],
+  ['Home', '/', Home], ['Projects', '/#projects', FolderKanban], ['WhyKart', '/projects/whykart', FolderKanban], ['Engineering lab', '/#lab', FlaskConical], ['Skills', '/#skills', Keyboard], ['Notes', '/notes', StickyNote], ['Resume', '/resume', FileText], ['Contact', '/#contact', Mail],
 ] as const
 
 export function CommandMenu() {

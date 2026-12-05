@@ -23,28 +23,47 @@ export type Project = {
   title: string
   eyebrow: string
   summary: string
-  cover: string
-  artworkDescription: string
   tags: string[]
   tech: string[]
+  status?: string
+  resumeSummary?: string
   problem: string
   role: string
   approach: string[]
   outcome: string
   learned: string
-  github: string
+  github?: string
   flow: string[]
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'whykart',
+    title: 'WhyKart',
+    eyebrow: 'Full-stack e-commerce demo',
+    summary: 'A storefront with an adaptive product feed, recommendations shoppers can understand and adjust, and simulated checkout.',
+    status: 'Preparing for public demo',
+    resumeSummary: 'Built an adaptive product feed with explainable rankings, shopper preference controls, and a simulated checkout. Preparing for public demo hosting.',
+    tags: ['Full Stack', 'Process/Documentation'],
+    tech: ['React', 'TypeScript', 'Python', 'Flask', 'PostgreSQL', 'Redis Streams', 'Docker Compose'],
+    problem: 'Shoppers need a way to understand why a product appears and control which browsing activity shapes their recommendations.',
+    role: 'I built the demo storefront, its API and event processing, and the shopper controls that connect browsing activity to the feed.',
+    approach: [
+      'Built product search, a cart, and a simulated checkout with order confirmation.',
+      'Used Redis Streams for browsing events and PostgreSQL for the catalog and durable state. The ranking service records the signals behind each recommendation.',
+      'Added controls for interest weights and a separate gift mode so gift browsing stays out of the main recommendation profile.',
+      'Added automated checks for ranking and shopper controls and prepared a Docker Compose hosting configuration for a fictional catalog.',
+    ],
+    outcome: 'In a test fixture, three electronics views moved an electronics product to the top of the feed. Separate fixtures checked that gift activity stays out of the regular profile.',
+    learned: 'Explanations are easier to verify when the ranker records the exact signals it used to serve each item.',
+    flow: ['Capture browsing activity', 'Process eligible events', 'Rank products', 'Explain the feed'],
+  },
   {
     slug: 'careconnect-ai',
     title: 'CareConnect AI',
     eyebrow: 'AI-powered healthcare application',
     summary:
       'A healthcare app workflow that brings locally hosted LLM capabilities into an Android experience.',
-    cover: '/careconnect-cover.webp',
-    artworkDescription: 'Concept illustration of a purple Android phone next to a translucent medical cross',
     tags: ['AI/LLM', 'Full Stack', 'Process/Documentation'],
     tech: ['Python', 'Java', 'Android Studio', 'Ollama', 'REST APIs', 'LLMs'],
     problem:
@@ -70,8 +89,6 @@ export const projects: Project[] = [
     eyebrow: 'CT scan classification study',
     summary:
       'An end-to-end exploration of classifying CT scans as Normal, Benign or Malignant.',
-    cover: '/lung-study-cover.webp',
-    artworkDescription: 'Concept illustration of translucent lungs divided by orange imaging planes',
     tags: ['Machine Learning', 'Process/Documentation'],
     tech: ['Python', 'OpenCV', 'Scikit-learn', 'CNN', 'SVM', 'Random Forest'],
     problem:
@@ -88,7 +105,7 @@ export const projects: Project[] = [
       'Produced a structured comparison of several classification approaches.',
     learned:
       'I learned to treat model selection as a traceable process: define the data path, compare approaches and document how decisions are made.',
-    github: 'https://github.com/Anshraj77',
+    github: 'https://github.com/Anshraj77/Lung-Cancer-Detection-using-Machine-Learning-and-Deep-Learning-',
     flow: ['Prepare CT scans', 'Extract features', 'Compare models', 'Review outputs'],
   },
 ]
@@ -119,19 +136,48 @@ export const experiences = [
 ]
 
 export const skills = [
-  { name: 'Programming', items: ['Python', 'Java', 'JavaScript', 'SQL'] },
+  {
+    name: 'Programming',
+    items: ['Python', 'Java', 'JavaScript', 'SQL'],
+    example: 'I used Python to build the WhyKart API and process storefront events.',
+    source: { label: 'See the WhyKart case study', href: '/projects/whykart' },
+  },
   {
     name: 'Project management',
     items: ['Project management', 'Project coordination & scheduling', 'Timeline tracking', 'Task priority & tracking', 'Issue tracking', 'Scope documentation', 'Weekly status updates', 'Stakeholder communication', 'Jira'],
+    example: 'At Fixify, I used Jira to prioritize work, track issues, and keep development tasks visible.',
+    source: { label: 'See my internship experience', href: '/#experience' },
   },
   {
     name: 'Business analysis',
     items: ['Requirement gathering', 'Workflow analysis', 'Process mapping', 'Process flow diagrams', 'Flowchart creation', 'CRM workflows', 'Process improvement', 'Technical documentation', 'User documentation & training material'],
+    example: 'I turned customer and vendor feedback into CRM requirements and development tasks.',
+    source: { label: 'Read how I turned feedback into tasks', href: '/notes/vendor-feedback-to-dev-tasks' },
   },
-  { name: 'Development', items: ['React.js', 'Node.js', 'Flask', 'HTML', 'CSS', 'REST APIs', 'JSON', 'API integration'] },
-  { name: 'AI & automation', items: ['LLMs', 'Ollama', 'QLoRA', 'Llama 3.2', 'Prompt engineering', 'n8n', 'Python automation'] },
-  { name: 'Execution', items: ['SDLC', 'Software testing', 'API testing', 'Debugging', 'Workflow validation', 'Progress tracking'] },
-  { name: 'Cloud & DevOps', items: ['Docker', 'Linux', 'Jenkins (conceptual)', 'CI/CD (foundational)', 'AWS (foundational)', 'Azure (foundational)'] },
+  {
+    name: 'Development',
+    items: ['React.js', 'Node.js', 'Flask', 'HTML', 'CSS', 'REST APIs', 'JSON', 'API integration'],
+    example: 'I built a React storefront and Flask APIs for WhyKart’s adaptive shopping feed and demo checkout.',
+    source: { label: 'See the WhyKart case study', href: '/projects/whykart' },
+  },
+  {
+    name: 'AI & automation',
+    items: ['LLMs', 'Ollama', 'QLoRA', 'Llama 3.2', 'Prompt engineering', 'n8n', 'Python automation'],
+    example: 'I used Ollama REST APIs to evaluate four locally hosted language models for CareConnect AI.',
+    source: { label: 'See the CareConnect AI case study', href: '/projects/careconnect-ai' },
+  },
+  {
+    name: 'Execution',
+    items: ['SDLC', 'Software testing', 'API testing', 'Debugging', 'Workflow validation', 'Progress tracking'],
+    example: 'I tested APIs and CRM features at Fixify and added automated checks for WhyKart’s ranking and shopper controls.',
+    source: { label: 'See WhyKart’s test results', href: '/projects/whykart#outcome' },
+  },
+  {
+    name: 'Cloud & DevOps',
+    items: ['Docker', 'Linux', 'Jenkins (conceptual)', 'CI/CD (foundational)', 'AWS (foundational)', 'Azure (foundational)'],
+    example: 'I prepared a Docker Compose hosting configuration for WhyKart’s public demo.',
+    source: { label: 'See the WhyKart case study', href: '/projects/whykart' },
+  },
 ]
 
 export const certifications = [

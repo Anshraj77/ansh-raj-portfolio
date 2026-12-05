@@ -1,0 +1,96 @@
+'use client'
+
+import { Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+
+const soundKey = 'portfolio-sound'
+const motionKey = 'portfolio-reduce-motion'
+
+const InteractionContext = createContext({
+  sound: false,
+  reduceMotion: false,
+  toggleSound: () => {},
+  toggleMotion: () => {},
+})
+
+export function useInteractionPreferences() {
+  return useContext(InteractionContext)
+}
+
+function savePreference(key: string, value: boolean) {
+  try { localStorage.setItem(key, String(value)) } catch {}
+}
+
+export function InteractionPreferences({ children }: { children: ReactNode }) {
+  const [sound, setSound] = useState(false)
+  const [reduceMotion, setReduceMotion] = useState(false)
+  const audio = useRef<AudioContext | null>(null)
+
+  useEffect(() => {
+    try {
+      setSound(localStorage.getItem(soundKey) === 'true')
+      const reduced = localStorage.getItem(motionKey) === 'true'
+      setReduceMotion(reduced)
+      document.documentElement.toggleAttribute('data-reduce-motion', reduced)
+    } catch {}
+  }, [])
+
+  const playClick = useCallback(async () => {
+    try {
+      const context = audio.current ??= new AudioContext()
+      if (context.state !== 'running') await context.resume()
+      const time = context.currentTime
+      const tone = context.createOscillator()
+      const volume = context.createGain()
+      tone.type = 'sine'
+      tone.frequency.setValueAtTime(640, time)
+      tone.frequency.exponentialRampToValueAtTime(380, time + 0.05)
+      volume.gain.setValueAtTime(0.065, time)
+      volume.gain.exponentialRampToValueAtTime(0.001, time + 0.065)
+      tone.connect(volume).connect(context.destination)
+      tone.start(time)
+      tone.stop(time + 0.07)
+    } catch {}
+  }, [])
+
+  useEffect(() => {
+    if (!sound) return
+    function onClick(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return
+      const control = event.target.closest('a[href], button, summary, [role="option"]')
+      if (control && !control.closest(':disabled, [aria-disabled="true"], [data-silent]')) {
+        void playClick()
+      }
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [playClick, sound])
+
+  function toggleSound() {
+    if (!sound) void playClick()
+    setSound(!sound)
+    savePreference(soundKey, !sound)
+  }
+
+  function toggleMotion() {
+    setReduceMotion(!reduceMotion)
+    document.documentElement.toggleAttribute('data-reduce-motion', !reduceMotion)
+    savePreference(motionKey, !reduceMotion)
+  }
+
+  return <InteractionContext.Provider value={{ sound, reduceMotion, toggleSound, toggleMotion }}>{children}</InteractionContext.Provider>
+}
+
+export function InteractionControls() {
+  const { sound, reduceMotion, toggleSound, toggleMotion } = useInteractionPreferences()
+  const Speaker = sound ? Volume2 : VolumeX
+
+  return <>
+    <button className="icon-button" type="button" aria-label="Sound effects" title={`Sound effects ${sound ? 'on' : 'off'}`} aria-pressed={sound} onClick={toggleSound} data-silent>
+      <Speaker size={16} aria-hidden="true" />
+    </button>
+    <button className="icon-button" type="button" aria-label="Reduce motion" title="Reduce motion" aria-pressed={reduceMotion} onClick={toggleMotion}>
+      <Sparkles size={16} aria-hidden="true" />
+    </button>
+  </>
+}
