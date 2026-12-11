@@ -1,9 +1,10 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Github } from 'lucide-react'
 import { useState } from 'react'
-import { projects } from '@/lib/content'
+import { projects, site } from '@/lib/content'
 import { Reveal } from './reveal'
 
 const filters = ['All', 'AI/LLM', 'Machine Learning', 'Full Stack', 'Process/Documentation']
@@ -14,26 +15,48 @@ export function ProjectGallery() {
   return (
     <>
       <div className="project-tools">
-        <p className="m-0 text-sm text-muted">Filter by focus area</p>
-        <div className="filters" role="group" aria-label="Project filters">{filters.map((filter) => <button type="button" key={filter} className={`filter ${active === filter ? 'active' : ''}`} aria-pressed={active === filter} onClick={() => setActive(filter)}>{filter}</button>)}</div>
+        <div className="filters" role="group" aria-label="Filter projects by focus area">
+          {filters.map((filter) => (
+            <button type="button" key={filter} className="filter" aria-pressed={active === filter} onClick={() => setActive(filter)}>
+              {filter}
+            </button>
+          ))}
+        </div>
       </div>
       <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'} shown</p>
       <div className="project-grid">
-        {visible.map((project, index) => {
-          const featured = project.slug === 'whykart' && active === 'All'
-          return <Reveal key={project.slug} delay={index * .08} className={featured ? 'project-feature' : undefined}>
-            <article className={`project-card${featured ? ' project-card-featured' : ''}`}>
-              <div className="project-card-content">
-                <div className="project-card-meta"><span className="eyebrow">{project.eyebrow}</span>{project.status && <span className="project-status">{project.status}</span>}</div>
+        {visible.map((project, index) => (
+          <Reveal key={project.slug} delay={index * .07}>
+            <article className="project-card">
+              <div className="project-cover">
+                <Image src={project.cover} alt={project.coverAlt} fill sizes="(max-width: 620px) 92vw, (max-width: 900px) 46vw, (max-width: 1240px) 31vw, 375px" />
                 <h3>{project.title}</h3>
-                <p>{project.summary}</p>
-                <div className="tags">{project.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}</div>
-                <Link className="card-link" href={`/projects/${project.slug}`} aria-label={`Read the ${project.title} case study`}>Read case study <ArrowUpRight size={16} aria-hidden="true" /></Link>
               </div>
-              {featured && <div className="project-flow"><h4>How the feed works</h4><ol>{project.flow.map((step) => <li key={step}>{step}</li>)}</ol></div>}
+              <div className="project-card-content">
+                <span className="project-category">{project.eyebrow}</span>
+                <p>{project.summary}</p>
+                <ul className="tags" aria-label="Technologies">
+                  {project.tech.slice(0, 3).map((technology) => <li key={technology} className="tag">{technology}</li>)}
+                </ul>
+                <div className="project-actions">
+                  {project.liveUrl && (
+                    <a className="button button-primary project-live" href={project.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open the live ${project.title} demo`}>
+                      Live demo <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  )}
+                  <Link className="card-link" href={`/projects/${project.slug}`} aria-label={`Read the ${project.title} case study`}>
+                    Case study
+                  </Link>
+                  {project.github && project.github !== site.github && (
+                    <a className="card-link" href={project.github} target="_blank" rel="noreferrer" aria-label={`View ${project.title} on GitHub`}>
+                      <Github size={16} aria-hidden="true" /> GitHub
+                    </a>
+                  )}
+                </div>
+              </div>
             </article>
           </Reveal>
-        })}
+        ))}
       </div>
     </>
   )

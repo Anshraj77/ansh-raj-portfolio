@@ -39,8 +39,11 @@ export function portfolioGuide(question: string): ChatReply {
   if (/fixify|vendor|crm/.test(text)) {
     return reply(`Ansh was a ${fixify.role} at ${fixify.company} (${fixify.period}). ${fixify.bullets.slice(0, 2).join(' ')}`, 'Read experience', '/#experience')
   }
-  if (whykart && /why[\s-]?kart|y[\s-]?cart|e[\s-]?commerce|storefront/.test(text)) {
-    return reply(`${whykart.summary} ${whykart.status}.`, 'Open WhyKart', `/projects/${whykart.slug}`)
+  if (whykart && /why[\s-]?[kc]art|y[\s-]?cart|e[\s-]?commerce|storefront/.test(text)) {
+    if (whykart.liveUrl && /\b(live|demo|try|link)\b/.test(text)) {
+      return reply(whykart.summary, 'Open the live WhyKart demo', whykart.liveUrl)
+    }
+    return reply(whykart.summary, 'Read the WhyKart case study', `/projects/${whykart.slug}`)
   }
   if (careconnect && /careconnect|ollama|\bllms?\b|healthcare/.test(text)) {
     return reply(`${careconnect.summary} ${careconnect.role.replace(/^I contributed/, 'Ansh contributed')}`, 'Open CareConnect AI', `/projects/${careconnect.slug}`)

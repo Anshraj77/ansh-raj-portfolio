@@ -23,9 +23,10 @@ export type Project = {
   title: string
   eyebrow: string
   summary: string
+  cover: string
+  coverAlt: string
   tags: string[]
   tech: string[]
-  status?: string
   resumeSummary?: string
   problem: string
   role: string
@@ -33,6 +34,7 @@ export type Project = {
   outcome: string
   learned: string
   github?: string
+  liveUrl?: string
   flow: string[]
 }
 
@@ -42,8 +44,9 @@ export const projects: Project[] = [
     title: 'WhyKart',
     eyebrow: 'Full-stack e-commerce demo',
     summary: 'A storefront with an adaptive product feed, recommendations shoppers can understand and adjust, and simulated checkout.',
-    status: 'Preparing for public demo',
-    resumeSummary: 'Built an adaptive product feed with explainable rankings, shopper preference controls, and a simulated checkout. Preparing for public demo hosting.',
+    cover: '/whykart-cover.webp',
+    coverAlt: 'Concept art of a mint-lit shopping basket with parcels and electronic traces',
+    resumeSummary: 'Built and deployed an adaptive storefront with explainable rankings, shopper preference controls, and a simulated checkout.',
     tags: ['Full Stack', 'Process/Documentation'],
     tech: ['React', 'TypeScript', 'Python', 'Flask', 'PostgreSQL', 'Redis Streams', 'Docker Compose'],
     problem: 'Shoppers need a way to understand why a product appears and control which browsing activity shapes their recommendations.',
@@ -56,6 +59,8 @@ export const projects: Project[] = [
     ],
     outcome: 'In a test fixture, three electronics views moved an electronics product to the top of the feed. Separate fixtures checked that gift activity stays out of the regular profile.',
     learned: 'Explanations are easier to verify when the ranker records the exact signals it used to serve each item.',
+    github: 'https://github.com/Anshraj77/WhyKart',
+    liveUrl: 'https://why-kart.vercel.app/',
     flow: ['Capture browsing activity', 'Process eligible events', 'Rank products', 'Explain the feed'],
   },
   {
@@ -64,6 +69,8 @@ export const projects: Project[] = [
     eyebrow: 'AI-powered healthcare application',
     summary:
       'A healthcare app workflow that brings locally hosted LLM capabilities into an Android experience.',
+    cover: '/careconnect-cover.webp',
+    coverAlt: 'Concept art of a smartphone beside a violet medical cross',
     tags: ['AI/LLM', 'Full Stack', 'Process/Documentation'],
     tech: ['Python', 'Java', 'Android Studio', 'Ollama', 'REST APIs', 'LLMs'],
     problem:
@@ -89,6 +96,8 @@ export const projects: Project[] = [
     eyebrow: 'CT scan classification study',
     summary:
       'An end-to-end exploration of classifying CT scans as Normal, Benign or Malignant.',
+    cover: '/lung-study-cover.webp',
+    coverAlt: 'Concept art of lungs intersected by glowing imaging planes',
     tags: ['Machine Learning', 'Process/Documentation'],
     tech: ['Python', 'OpenCV', 'Scikit-learn', 'CNN', 'SVM', 'Random Forest'],
     problem:

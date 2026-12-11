@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react'
 import { notFound } from 'next/navigation'
@@ -22,13 +23,26 @@ export default async function ProjectPage({ params }: Props) {
   return <div className="site-shell">
     <Header />
     <main>
-      <section className="case-hero"><div className="container">
-        <Link className="card-link" href="/#projects"><ArrowLeft size={16} /> All projects</Link>
-        <span className="eyebrow mt-8">{project.eyebrow}</span>
-        <h1 className="display">{project.title}</h1>
-        <p>{project.summary}</p>
-        {project.status && <span className="project-status mt-5">{project.status}</span>}
-      </div></section>
+      <section className="case-hero" aria-labelledby="case-title">
+        <div className="container">
+          <Link className="card-link" href="/#projects"><ArrowLeft size={16} aria-hidden="true" /> All projects</Link>
+          <div className="case-hero-grid">
+            <div>
+              <span className="eyebrow">{project.eyebrow}</span>
+              <h1 id="case-title" className="display">{project.title}</h1>
+              <p>{project.summary}</p>
+              {project.liveUrl && (
+                <a className="button button-primary mt-5" href={project.liveUrl} target="_blank" rel="noreferrer">
+                  Open live demo <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+            <div className="case-cover">
+              <Image src={project.cover} alt={project.coverAlt} fill priority sizes="(max-width: 760px) 94vw, (max-width: 1240px) 47vw, 550px" />
+            </div>
+          </div>
+        </div>
+      </section>
       <article className="container case-layout">
         <div className="case-content">
           <h2>Problem</h2><p>{project.problem}</p>
