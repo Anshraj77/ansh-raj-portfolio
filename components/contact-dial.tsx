@@ -39,14 +39,17 @@ export function ContactDial() {
 
   return (
     <div className="contact-dial">
-      <div className="dial-wheel" role="group" aria-label="Choose a contact method" onKeyDown={chooseWithKeyboard}>
-        <div className="dial-marker" style={{ '--dial-angle': `${active * 90}deg` } as CSSProperties} aria-hidden="true" />
-        <div className="dial-center" aria-hidden="true"><Icon size={27} /></div>
-        {methods.map(({ label, icon: MethodIcon }, index) => (
-          <button key={label} className="dial-key" type="button" aria-pressed={active === index} data-sound="dial" onClick={() => setActive(index)}>
-            <MethodIcon size={18} aria-hidden="true" /> {label}
-          </button>
-        ))}
+      <div className="dial-housing">
+        <div className="dial-handset" aria-hidden="true" />
+        <div className="dial-wheel" role="group" aria-label="Choose a contact method" onKeyDown={chooseWithKeyboard}>
+          <div className="dial-marker" style={{ '--dial-angle': `${active * 90}deg` } as CSSProperties} aria-hidden="true" />
+          <div className="dial-center" aria-hidden="true"><Icon size={27} /></div>
+          {methods.map(({ label, icon: MethodIcon }, index) => (
+            <button key={label} className="dial-key" type="button" aria-pressed={active === index} data-sound="dial" onClick={() => setActive(index)}>
+              <MethodIcon size={18} aria-hidden="true" /> {label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="dial-detail">
         <p role="status">{method.detail}</p>

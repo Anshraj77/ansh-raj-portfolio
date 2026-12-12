@@ -7,6 +7,7 @@ import { GithubRepos } from '@/components/github-repos'
 import { Header } from '@/components/header'
 import { HeroStarfield } from '@/components/hero-starfield'
 import { PageLoading } from '@/components/page-loading'
+import { ProjectBackdrop } from '@/components/project-backdrop'
 import { ProjectGallery } from '@/components/project-gallery'
 import { Reveal } from '@/components/reveal'
 import { SkillKeypad } from '@/components/skill-keypad'
@@ -64,10 +65,13 @@ export default function Home() {
 
         <section id="projects" className="section selected-work" aria-labelledby="projects-title">
           <div className="container">
-            <Reveal className="section-heading projects-heading">
-              <h2 id="projects-title" className="display">Projects</h2>
-              <p>Full-stack development · Local AI · Machine learning</p>
-            </Reveal>
+            <div className="projects-intro">
+              <ProjectBackdrop />
+              <div className="section-heading projects-heading">
+                <h2 id="projects-title" className="display">Projects</h2>
+                <p>Full-stack development · Local AI · Machine learning</p>
+              </div>
+            </div>
             <ProjectGallery />
           </div>
         </section>

@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { ArrowUpRight, Github } from 'lucide-react'
 import { useState } from 'react'
 import { projects, site } from '@/lib/content'
-import { Reveal } from './reveal'
 
 const filters = ['All', 'AI/LLM', 'Machine Learning', 'Full Stack', 'Process/Documentation']
 
@@ -25,9 +24,8 @@ export function ProjectGallery() {
       </div>
       <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'} shown</p>
       <div className="project-grid">
-        {visible.map((project, index) => (
-          <Reveal key={project.slug} delay={index * .07}>
-            <article className="project-card">
+        {visible.map((project) => (
+            <article className="project-card" key={project.slug}>
               <div className="project-cover">
                 <Image src={project.cover} alt={project.coverAlt} fill sizes="(max-width: 620px) 92vw, (max-width: 900px) 46vw, (max-width: 1240px) 31vw, 375px" />
                 <h3>{project.title}</h3>
@@ -55,7 +53,6 @@ export function ProjectGallery() {
                 </div>
               </div>
             </article>
-          </Reveal>
         ))}
       </div>
     </>
