@@ -1,9 +1,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowUpRight, Download, Github, Linkedin, Mail, MapPin, Phone } from 'lucide-react'
-import { ContactForm, CopyEmailButton } from '@/components/contact-form'
+import { ArrowDown, ArrowUpRight, Download, Keyboard, MapPin } from 'lucide-react'
+import { ContactDial } from '@/components/contact-dial'
+import { ContactForm } from '@/components/contact-form'
 import { GithubRepos } from '@/components/github-repos'
 import { Header } from '@/components/header'
+import { HeroStarfield } from '@/components/hero-starfield'
+import { PageLoading } from '@/components/page-loading'
 import { ProjectGallery } from '@/components/project-gallery'
 import { Reveal } from '@/components/reveal'
 import { SkillKeypad } from '@/components/skill-keypad'
@@ -27,8 +30,10 @@ export default function Home() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
       <Header />
+      <PageLoading />
       <main id="main-content">
         <section className="hero" aria-labelledby="intro-title">
+          <HeroStarfield />
           <div className="container hero-stack">
             <Reveal className="hero-intro">
               <h1 id="intro-title" className="display">{site.name}</h1>
@@ -46,6 +51,7 @@ export default function Home() {
               <p className="hero-copy">I build full-stack apps and local AI integrations, and turn stakeholder requirements into workflows teams can implement and test.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#projects">Explore projects <ArrowDown size={17} aria-hidden="true" /></a>
+                <a className="button" href="#skills">Explore skills <Keyboard size={17} aria-hidden="true" /></a>
                 <a className="button" href="/Ansh-Raj-Resume.pdf" download>Download résumé <Download size={16} aria-hidden="true" /></a>
               </div>
               <div className="hero-meta">
@@ -104,7 +110,7 @@ export default function Home() {
 
         <section id="skills" className="section border-t border-line" aria-labelledby="skills-title">
           <div className="container">
-            <Reveal className="section-heading"><h2 id="skills-title" className="display">Skills in practice</h2></Reveal>
+            <Reveal className="section-heading"><h2 id="skills-title" className="display">Explore by skill</h2></Reveal>
             <SkillKeypad />
           </div>
         </section>
@@ -176,15 +182,12 @@ export default function Home() {
               <div>
                 <h2 id="contact-title" className="display">Let’s talk.</h2>
                 <p>I’m open to opportunities in AI and software engineering, business analysis, and project coordination.</p>
-                <div className="contact-methods">
-                  <a href={`mailto:${site.email}`}><Mail size={15} aria-hidden="true" /> {site.email}</a>
-                  <a href={`tel:${site.phone.replace(/-/g, '')}`}><Phone size={15} aria-hidden="true" /> {site.phone}</a>
-                  <a href={site.linkedin} target="_blank" rel="noreferrer"><Linkedin size={15} aria-hidden="true" /> LinkedIn</a>
-                  <a href={site.github} target="_blank" rel="noreferrer"><Github size={15} aria-hidden="true" /> GitHub</a>
-                </div>
-                <div className="mt-5"><CopyEmailButton /></div>
+                <ContactDial />
               </div>
-              <ContactForm />
+              <div className="contact-compose">
+                <h3>Send me a message</h3>
+                <ContactForm />
+              </div>
             </Reveal>
           </div>
         </section>

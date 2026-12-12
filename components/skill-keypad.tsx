@@ -1,9 +1,11 @@
 'use client'
 
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Bot, ClipboardCheck, Cloud, Code2, Layers3, PanelsTopLeft, Workflow } from 'lucide-react'
 import Link from 'next/link'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { skills } from '@/lib/content'
+
+const skillIcons = [Code2, ClipboardCheck, Workflow, PanelsTopLeft, Bot, Layers3, Cloud]
 
 export function SkillKeypad() {
   const id = useId()
@@ -29,26 +31,29 @@ export function SkillKeypad() {
   }
 
   return <>
-    <p className="skill-keypad-hint" id={`${id}-hint`}>Tap a skill area to see how I used it. With a key focused, use 1–{skills.length} or the left and right arrows.</p>
-    <div className="skill-keypad" role="tablist" aria-label="Skill areas" aria-describedby={`${id}-hint`} onKeyDown={chooseWithKeyboard}>
-      {skills.map(({ name }, index) => (
-        <button key={name} type="button" className="skill-key" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={index === active} aria-keyshortcuts={String(index + 1)} tabIndex={index === active ? 0 : -1} onClick={() => setActive(index)}>
-          <kbd aria-hidden="true">{index + 1}</kbd>
-          <span>{name}</span>
-        </button>
-      ))}
-    </div>
-    {skills.map(({ name, items, example, source }, index) => (
-      <div key={name} className="skill-panel" role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={index !== active} tabIndex={0}>
-        <div className="skill-panel-content">
-          <div>
+    <p className="skill-keypad-hint" id={`${id}-hint`}>Tap a key to see where I used that skill. With a key focused, use 1–{skills.length} or the left and right arrows.</p>
+    <div className="skill-console">
+      <div className="skill-keypad" role="tablist" aria-label="Skill areas" aria-describedby={`${id}-hint`} onKeyDown={chooseWithKeyboard}>
+        {skills.map(({ name }, index) => {
+          const Icon = skillIcons[index] ?? Code2
+          return (
+            <button key={name} type="button" className="skill-key" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={index === active} aria-keyshortcuts={String(index + 1)} tabIndex={index === active ? 0 : -1} data-sound="key" onClick={() => setActive(index)}>
+              <span className="skill-key-top"><kbd aria-hidden="true">{index + 1}</kbd><Icon size={19} aria-hidden="true" /></span>
+              <span>{name}</span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="skill-screen">
+        {skills.map(({ name, items, example, source }, index) => (
+          <div key={name} className="skill-panel" role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={index !== active} tabIndex={0}>
             <h3>{name}</h3>
             <p>{example}</p>
+            <ul className="skill-list" aria-label={`${name} skills`}>{items.map((item) => <li key={item}>{item}</li>)}</ul>
             <Link className="card-link" href={source.href}>{source.label} <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </div>
-          <ul className="skill-list" aria-label={`${name} skills`}>{items.map((item) => <li key={item}>{item}</li>)}</ul>
-        </div>
+        ))}
       </div>
-    ))}
+    </div>
   </>
 }

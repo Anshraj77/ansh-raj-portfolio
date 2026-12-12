@@ -35,21 +35,23 @@ export function InteractionPreferences({ children }: { children: ReactNode }) {
     } catch {}
   }, [])
 
-  const playClick = useCallback(async () => {
+  const playClick = useCallback(async (effect?: string) => {
     try {
       const context = audio.current ??= new AudioContext()
       if (context.state !== 'running') await context.resume()
       const time = context.currentTime
       const tone = context.createOscillator()
       const volume = context.createGain()
-      tone.type = 'sine'
-      tone.frequency.setValueAtTime(640, time)
-      tone.frequency.exponentialRampToValueAtTime(380, time + 0.05)
+      const start = effect === 'key' ? 460 : effect === 'dial' ? 760 : 640
+      const duration = effect === 'dial' ? .095 : .065
+      tone.type = effect ? 'triangle' : 'sine'
+      tone.frequency.setValueAtTime(start, time)
+      tone.frequency.exponentialRampToValueAtTime(start * .55, time + duration)
       volume.gain.setValueAtTime(0.065, time)
-      volume.gain.exponentialRampToValueAtTime(0.001, time + 0.065)
+      volume.gain.exponentialRampToValueAtTime(0.001, time + duration)
       tone.connect(volume).connect(context.destination)
       tone.start(time)
-      tone.stop(time + 0.07)
+      tone.stop(time + duration + .005)
     } catch {}
   }, [])
 
@@ -59,7 +61,7 @@ export function InteractionPreferences({ children }: { children: ReactNode }) {
       if (!(event.target instanceof Element)) return
       const control = event.target.closest('a[href], button, summary, [role="option"]')
       if (control && !control.closest(':disabled, [aria-disabled="true"], [data-silent]')) {
-        void playClick()
+        void playClick(control.getAttribute('data-sound') || undefined)
       }
     }
     document.addEventListener('click', onClick, true)
