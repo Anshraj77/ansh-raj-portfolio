@@ -5,8 +5,9 @@ import { Copy, Send } from 'lucide-react'
 import { site } from '@/lib/content'
 
 type ContactStatus = { message: string; draft?: string; mailto?: string }
+type ContactReceipt = { ok?: boolean; message?: string; success?: boolean | string }
 
-export function ContactForm() {
+export function ContactForm({ useFormSubmit = false }: { useFormSubmit?: boolean }) {
   const [status, setStatus] = useState<ContactStatus | null>(null)
   const [copyStatus, setCopyStatus] = useState('')
   const [sending, setSending] = useState(false)
@@ -19,7 +20,7 @@ export function ContactForm() {
     const formElement = event.currentTarget
     const form = new FormData(formElement)
     const payload = Object.fromEntries(form)
-    const subject = `Portfolio: ${String(payload.subject).trim() || `Enquiry from ${payload.name}`}`
+    const subject = `Portfolio: ${String(payload.subject ?? '').trim() || `Enquiry from ${payload.name}`}`
     const body = `${payload.message}\n\nFrom ${payload.name} (${payload.email})`
     const emailFallback = {
       draft: `To: ${site.email}\nSubject: ${subject}\n\n${body}`,
@@ -32,19 +33,24 @@ export function ContactForm() {
     setCopyStatus('')
 
     try {
-      const response = await fetch(formElement.action, {
+      // FormSubmit accepts direct browser submissions from the verified site.
+      const endpoint = useFormSubmit ? `https://formsubmit.co/ajax/${site.email}` : formElement.action
+      const requestBody = useFormSubmit ? { ...payload, _subject: subject, _template: 'table' } : payload
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(requestBody),
+        referrerPolicy: 'origin',
         signal: AbortSignal.timeout(15_000),
       })
-      const result = await response.json().catch(() => null) as { ok?: boolean; message?: string } | null
-      if (response.ok && result?.ok === true) {
+      const result = await response.json().catch(() => null) as ContactReceipt | null
+      const accepted = useFormSubmit ? result?.success === true || result?.success === 'true' : result?.ok === true
+      if (response.ok && accepted) {
         formElement.reset()
-        setStatus({ message: result.message || 'Thanks. Your message was submitted.' })
+        setStatus({ message: 'Thanks. Your message was sent.' })
       } else {
-        const message = result?.message || 'The form could not confirm delivery. Your message is still here.'
-        setStatus({ message, ...(response.status >= 500 || response.status === 429 || response.ok ? emailFallback : {}) })
+        const message = (!useFormSubmit && result?.message) || 'The form could not confirm delivery. Your message is still here.'
+        setStatus({ message, ...(useFormSubmit || response.status >= 500 || response.status === 429 || response.ok ? emailFallback : {}) })
       }
     } catch {
       setStatus({ message: 'The form could not confirm delivery. Your message is still here.', ...emailFallback })
@@ -70,12 +76,12 @@ export function ContactForm() {
   }
 
   return (
-    <form className="contact-form" action="/api/contact" method="post" onSubmit={submit} onChange={clearStatus}>
+    <form className="contact-form" action={useFormSubmit ? `https://formsubmit.co/${site.email}` : '/api/contact'} method="post" onSubmit={submit} onChange={clearStatus}>
       <label>Your name<input name="name" required autoComplete="name" maxLength={120} readOnly={sending} /></label>
       <label>Email address<input name="email" type="email" required autoComplete="email" maxLength={254} readOnly={sending} /></label>
       <label><span>Subject <span className="form-optional">(optional)</span></span><input name="subject" maxLength={120} readOnly={sending} /></label>
       <label>How can I help?<textarea name="message" required maxLength={2500} readOnly={sending} /></label>
-      <input type="text" name="_gotcha" hidden tabIndex={-1} autoComplete="off" />
+      <input type="text" name={useFormSubmit ? '_honey' : '_gotcha'} hidden tabIndex={-1} autoComplete="off" />
       <button className="button button-primary" type="submit" disabled={sending}>
         {sending ? 'Sending…' : 'Send message'} <Send size={15} aria-hidden="true" />
       </button>

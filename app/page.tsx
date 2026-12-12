@@ -186,7 +186,7 @@ export default function Home() {
               </div>
               <div className="contact-compose">
                 <h3>Send me a message</h3>
-                <ContactForm />
+                <ContactForm useFormSubmit={process.env.CONTACT_EMAIL_PROVIDER === 'formsubmit'} />
               </div>
             </Reveal>
           </div>

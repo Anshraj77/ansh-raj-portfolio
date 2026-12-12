@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { site } from '@/lib/content'
 
 const MAX_BODY_LENGTH = 32_000
 const FORMSPREE_URL = /^https:\/\/formspree\.io\/(?:p\/[a-z0-9_-]+\/)?f\/[a-z0-9_-]+\/?$/i
@@ -9,10 +8,8 @@ const UNAVAILABLE = 'Direct delivery is unavailable. Your message is still here 
 type DeliveryReceipt = {
   next?: unknown
   ok?: unknown
-  success?: unknown
   error?: unknown
   errors?: unknown
-  message?: unknown
 }
 
 function reply(status: number, message: string) {
@@ -58,14 +55,12 @@ export async function POST(request: Request) {
     return reply(400, 'Please keep the subject to 120 characters.')
   }
 
-  const formsubmit = process.env.CONTACT_EMAIL_PROVIDER === 'formsubmit'
-  const endpoint = formsubmit ? `https://formsubmit.co/ajax/${site.email}` : process.env.FORMSPREE_ENDPOINT?.trim()
-  if (!endpoint || (!formsubmit && !FORMSPREE_URL.test(endpoint))) return reply(503, UNAVAILABLE)
+  const endpoint = process.env.FORMSPREE_ENDPOINT?.trim()
+  if (!endpoint || !FORMSPREE_URL.test(endpoint)) return reply(503, UNAVAILABLE)
 
   const subjectLine = String(subject || `Enquiry from ${name}`).replace(/[\r\n]+/g, ' ').trim() || 'New enquiry'
   const emailSubject = `Portfolio: ${subjectLine}`
   const payload = { name: name.trim(), email: email.trim(), subject: emailSubject, message: message.trim() }
-  const senderOrigin = formsubmit ? new URL(site.url).origin : origin || siteOrigin
 
   try {
     const upstream = await fetch(endpoint.replace(/\/$/, ''), {
@@ -73,10 +68,9 @@ export async function POST(request: Request) {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        Origin: senderOrigin,
-        Referer: `${senderOrigin}/`,
+        Referer: `${origin || siteOrigin}/`,
       },
-      body: JSON.stringify(formsubmit ? { ...payload, _subject: emailSubject, _template: 'table' } : payload),
+      body: JSON.stringify(payload),
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
@@ -87,13 +81,8 @@ export async function POST(request: Request) {
     }
 
     const receipt = upstream.ok ? await upstream.json() as DeliveryReceipt | null : null
-    if (receipt && !receipt.error && !receipt.errors) {
-      const accepted = formsubmit ? receipt.success === true || receipt.success === 'true' : typeof receipt.next === 'string' || receipt.ok === true
-      if (accepted) return reply(200, 'Thanks. Your message was sent.')
-      if (formsubmit && typeof receipt.message === 'string' && /activation|activate form/i.test(receipt.message)) {
-        console.error('FormSubmit requires activation for the portfolio recipient')
-        return reply(503, UNAVAILABLE)
-      }
+    if (receipt && !receipt.error && !receipt.errors && (typeof receipt.next === 'string' || receipt.ok === true)) {
+      return reply(200, 'Thanks. Your message was sent.')
     }
 
     console.error('Contact form delivery was not accepted', upstream.status)

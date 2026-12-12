@@ -36,7 +36,7 @@ The chat route is a Node.js Vercel Function. It limits request size, recent turn
 
 ## Connect the contact form
 
-Production uses FormSubmit when `CONTACT_EMAIL_PROVIDER=formsubmit`. Its first submission requests one-time activation from the inbox listed in `lib/content.ts`. Once the address is verified, submit a test through the deployed contact form and confirm it appears in that inbox.
+Production uses FormSubmit when `CONTACT_EMAIL_PROVIDER=formsubmit`. The visitor's browser submits directly to FormSubmit from the verified portfolio domain. The first submission requests one-time activation from the inbox listed in `lib/content.ts`. Once the address is verified, submit a test through the deployed contact form and confirm it appears in that inbox.
 
 To use Formspree, leave `CONTACT_EMAIL_PROVIDER` unset and configure its endpoint.
 
