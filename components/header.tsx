@@ -9,9 +9,9 @@ import { ChatButton } from './portfolio-chat'
 import { ThemeToggle } from './theme-toggle'
 
 const links = [
-  ['About', '/#about'], ['Skills', '/#skills'], ['Projects', '/#projects'], ['Experience', '/#experience'], ['Lab', '/#lab'], ['Notes', '/notes'],
+  ['About', '/#about'], ['Skills', '/#skills'], ['Projects', '/#projects'], ['Experience', '/#experience'], ['Capabilities', '/#capabilities'], ['Notes', '/notes'],
 ]
-const sectionIds = new Set([...links.map(([, href]) => href.slice(2)), 'contact'])
+const sectionIds = new Set([...links.filter(([, href]) => href.startsWith('/#')).map(([, href]) => href.slice(2)), 'contact'])
 
 export function Header() {
   const [open, setOpen] = useState(false)

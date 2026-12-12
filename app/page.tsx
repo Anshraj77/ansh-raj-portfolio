@@ -1,17 +1,18 @@
-import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowUpRight, Download, Keyboard, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, FileText, Keyboard, MapPin } from 'lucide-react'
+import { AmbientScene } from '@/components/ambient-scene'
 import { ContactDial } from '@/components/contact-dial'
 import { ContactForm } from '@/components/contact-form'
 import { GithubRepos } from '@/components/github-repos'
 import { Header } from '@/components/header'
 import { HeroStarfield } from '@/components/hero-starfield'
+import { LivePortrait } from '@/components/live-portrait'
 import { PageLoading } from '@/components/page-loading'
 import { ProjectBackdrop } from '@/components/project-backdrop'
 import { ProjectGallery } from '@/components/project-gallery'
 import { Reveal } from '@/components/reveal'
 import { SkillKeypad } from '@/components/skill-keypad'
-import { TestPlanner } from '@/components/test-planner'
+import { WorkExplorer } from '@/components/work-explorer'
 import { certifications, education, experiences, notes, site, workSteps } from '@/lib/content'
 
 export default function Home() {
@@ -27,7 +28,8 @@ export default function Home() {
   }
 
   return (
-    <div className="site-shell">
+    <div className="site-shell home-shell">
+      <AmbientScene />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
       <Header />
@@ -35,6 +37,7 @@ export default function Home() {
       <main id="main-content">
         <section className="hero" aria-labelledby="intro-title">
           <HeroStarfield />
+          <div className="hero-meteors" aria-hidden="true"><span /><span /><span /></div>
           <div className="container hero-stack">
             <Reveal className="hero-intro">
               <h1 id="intro-title" className="display">{site.name}</h1>
@@ -42,18 +45,14 @@ export default function Home() {
             </Reveal>
             <Reveal delay={.1} className="hero-visual">
               <div className="hero-orbit" aria-hidden="true" />
-              <figure className="portrait-frame">
-                <div className="portrait-image">
-                  <Image src="/ansh-raj-portrait.jpg" alt="Portrait of Ansh Raj" fill priority sizes="(max-width: 620px) 160px, 238px" className="portrait-photo" />
-                </div>
-              </figure>
+              <LivePortrait />
             </Reveal>
             <Reveal className="hero-details">
               <p className="hero-copy">I build full-stack apps and local AI integrations, and turn stakeholder requirements into workflows teams can implement and test.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#projects">Explore projects <ArrowDown size={17} aria-hidden="true" /></a>
                 <a className="button" href="#skills">Explore skills <Keyboard size={17} aria-hidden="true" /></a>
-                <a className="button" href="/Ansh-Raj-Resume.pdf" download>Download résumé <Download size={16} aria-hidden="true" /></a>
+                <Link className="button" href="/resume" prefetch={false}>View CV <FileText size={16} aria-hidden="true" /></Link>
               </div>
               <div className="hero-meta">
                 <span className="availability"><span aria-hidden="true" /> Open to opportunities</span>
@@ -133,14 +132,14 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="lab" className="section border-t border-line" aria-labelledby="lab-title">
+        <span id="lab" className="section-anchor" aria-hidden="true" />
+        <section id="capabilities" className="section capabilities border-t border-line" aria-labelledby="capabilities-title">
           <div className="container">
             <Reveal className="section-heading">
-              <span className="eyebrow">Engineering lab</span>
-              <h2 id="lab-title" className="display">Plan a regression suite</h2>
-              <p>Set a time budget. Dynamic programming picks the checks with the most coverage points using sample durations and scores.</p>
+              <h2 id="capabilities-title" className="display">Where I can help</h2>
+              <p>Choose an area to see how I’d approach it and where I’ve done similar work.</p>
             </Reveal>
-            <TestPlanner />
+            <WorkExplorer />
           </div>
         </section>
 
@@ -200,7 +199,7 @@ export default function Home() {
         <div className="container footer-inner">
           <span>© {new Date().getFullYear()} {site.name}</span>
           <div className="footer-links">
-            <Link href="/resume">Printable résumé</Link>
+            <Link href="/resume" prefetch={false}>Printable résumé</Link>
             <a href={site.github} target="_blank" rel="noreferrer">GitHub</a>
             <a href={site.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
           </div>

@@ -13,10 +13,10 @@ export function HeroStarfield() {
     const ctx = surface?.getContext('2d')
     if (!surface || !hero || !ctx) return
 
-    const stars = Array.from({ length: 145 }, () => ({
+    const stars = Array.from({ length: 178 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      size: .55 + Math.random() * 1.2,
+      size: .45 + Math.random() * 1.35,
       depth: .25 + Math.random() * .75,
       phase: Math.random() * Math.PI * 2,
     }))
@@ -37,9 +37,9 @@ export function HeroStarfield() {
       context.clearRect(0, 0, width, height)
       context.fillStyle = color
       for (const star of stars) {
-        const left = ((star.x * width + (time * .004 + x) * star.depth) % width + width) % width
-        const top = ((star.y * height + y * star.depth) % height + height) % height
-        context.globalAlpha = .25 + star.depth * .41 + Math.sin(time * .0015 + star.phase) * .13
+        const left = ((star.x * width + (time * .012 + x) * star.depth) % width + width) % width
+        const top = ((star.y * height + (time * -.004 + y) * star.depth) % height + height) % height
+        context.globalAlpha = .22 + star.depth * .48 + Math.sin(time * .0015 + star.phase) * .18
         context.beginPath()
         context.arc(left, top, star.size, 0, 2 * Math.PI)
         context.fill()
@@ -86,8 +86,8 @@ export function HeroStarfield() {
     function move(event: PointerEvent) {
       if (reduceMotion || media.matches) return
       const bounds = hero!.getBoundingClientRect()
-      targetX = ((event.clientX - bounds.left) / bounds.width - .5) * 90
-      targetY = ((event.clientY - bounds.top) / bounds.height - .5) * 64
+      targetX = ((event.clientX - bounds.left) / bounds.width - .5) * 142
+      targetY = ((event.clientY - bounds.top) / bounds.height - .5) * 92
     }
 
     function reset() {

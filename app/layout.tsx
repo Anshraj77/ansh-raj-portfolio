@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
+import { CustomCursor } from '@/components/custom-cursor'
 import { InteractionPreferences } from '@/components/interaction-preferences'
 import { PortfolioChat } from '@/components/portfolio-chat'
 import './globals.css'
@@ -26,7 +27,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: "try { document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light'); document.documentElement.toggleAttribute('data-reduce-motion', localStorage.getItem('portfolio-reduce-motion') === 'true'); } catch {}" }} />
-        <InteractionPreferences><PortfolioChat modelConfigured={Boolean(process.env.OPENAI_API_KEY?.trim())}>{children}</PortfolioChat></InteractionPreferences>
+        <InteractionPreferences>
+          <PortfolioChat modelConfigured={Boolean(process.env.OPENAI_API_KEY?.trim())}>{children}</PortfolioChat>
+          <CustomCursor />
+        </InteractionPreferences>
         <Analytics />
       </body>
     </html>
