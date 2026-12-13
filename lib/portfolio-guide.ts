@@ -1,4 +1,4 @@
-import { certifications, education, experiences, notes, projects, site, skills, workSteps } from './content'
+import { certifications, education, experiences, helmetDetection, notes, projects, site, skills, workSteps } from './content'
 import type { ChatReply } from './chat-shared'
 
 export const portfolioContext = JSON.stringify({
@@ -8,6 +8,7 @@ export const portfolioContext = JSON.stringify({
   contact: { email: site.email, github: site.github, linkedin: site.linkedin },
   education,
   projects,
+  helmetDetection,
   experiences,
   skills,
   notes,
@@ -20,6 +21,7 @@ export function portfolioGuide(question: string): ChatReply {
   const [robotics, fixify] = experiences
   const careconnect = projects.find(({ slug }) => slug === 'careconnect-ai')
   const lungStudy = projects.find(({ slug }) => slug === 'lung-cancer-detection')
+  const poseAnalysis = projects.find(({ slug }) => slug === 'pose-based-exercise-analysis')
   const whykart = projects.find(({ slug }) => slug === 'whykart')
 
   function reply(answer: string, label: string, href: string): ChatReply {
@@ -49,7 +51,13 @@ export function portfolioGuide(question: string): ChatReply {
     return reply(`${careconnect.summary} ${careconnect.role.replace(/^I contributed/, 'Ansh contributed')}`, 'Open CareConnect AI', `/projects/${careconnect.slug}`)
   }
   if (lungStudy && /lung|cancer|\bct scan/.test(text)) {
-    return reply(`${lungStudy.summary} ${lungStudy.approach.slice(1, 3).join(' ')}`, 'Open the CT classification study', `/projects/${lungStudy.slug}`)
+    return reply(`${lungStudy.summary} ${lungStudy.outcome}`, 'Read the model results', `/projects/${lungStudy.slug}#results-title`)
+  }
+  if (/helmet|yolov8/.test(text)) {
+    return reply(helmetDetection.summary, 'See Helmet Detection', `/#${helmetDetection.anchor}`)
+  }
+  if (poseAnalysis && /pose|exercise|squat/.test(text)) {
+    return reply(poseAnalysis.summary, 'Read the pose analysis case study', `/projects/${poseAnalysis.slug}`)
   }
   if (/skill|stack|language|technolog/.test(text)) {
     const toolkit = skills.filter(({ name }) => ['Programming', 'Development', 'AI & automation'].includes(name))

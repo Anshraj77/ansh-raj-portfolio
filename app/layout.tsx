@@ -8,11 +8,11 @@ import { site } from '@/lib/content'
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: 'Ansh Raj | Project Coordination, BA & AI Engineering', template: '%s | Ansh Raj' },
+  title: { default: `${site.name} | ${site.title}`, template: '%s | Ansh Raj' },
   description: site.description,
   alternates: { canonical: '/' },
-  openGraph: { type: 'website', siteName: 'Ansh Raj', title: 'Ansh Raj | Project Coordination, BA & AI Engineering', description: site.description, url: '/' },
-  twitter: { card: 'summary_large_image', title: 'Ansh Raj | Project Coordination, BA & AI Engineering', description: site.description },
+  openGraph: { type: 'website', siteName: site.name, title: `${site.name} | ${site.title}`, description: site.description, url: '/' },
+  twitter: { card: 'summary_large_image', title: `${site.name} | ${site.title}`, description: site.description },
   robots: { index: true, follow: true },
 }
 

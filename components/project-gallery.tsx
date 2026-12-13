@@ -2,15 +2,17 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight, Github } from 'lucide-react'
+import { ArrowUpRight, Github, HardHat, ScanLine } from 'lucide-react'
 import { useState } from 'react'
-import { projects, site } from '@/lib/content'
+import { helmetDetection, projects } from '@/lib/content'
 
 const filters = ['All', 'AI/LLM', 'Machine Learning', 'Full Stack', 'Process/Documentation']
 
 export function ProjectGallery() {
   const [active, setActive] = useState('All')
   const visible = active === 'All' ? projects : projects.filter((project) => project.tags.includes(active))
+  const showHelmetProject = active === 'All' || active === 'Machine Learning'
+  const visibleCount = visible.length + Number(showHelmetProject)
   return (
     <>
       <div className="project-tools">
@@ -22,12 +24,15 @@ export function ProjectGallery() {
           ))}
         </div>
       </div>
-      <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'} shown</p>
+      <p className="sr-only" role="status">{visibleCount} {visibleCount === 1 ? 'project' : 'projects'} shown</p>
       <div className="project-grid">
         {visible.map((project) => (
             <article className="project-card" key={project.slug}>
               <div className="project-cover">
-                <Image src={project.cover} alt={project.coverAlt} fill sizes="(max-width: 620px) 92vw, (max-width: 900px) 46vw, (max-width: 1240px) 31vw, 375px" />
+                {project.cover
+                  ? <Image src={project.cover} alt={project.coverAlt ?? ''} fill sizes="(max-width: 620px) 92vw, (max-width: 900px) 46vw, (max-width: 1240px) 31vw, 375px" />
+                  : <ScanLine className="project-cover-icon" aria-hidden="true" />}
+                {project.coverLabel && <span className="project-cover-label">{project.coverLabel}</span>}
                 <h3>{project.title}</h3>
               </div>
               <div className="project-card-content">
@@ -45,7 +50,7 @@ export function ProjectGallery() {
                   <Link className="card-link" href={`/projects/${project.slug}`} aria-label={`Read the ${project.title} case study`}>
                     Case study
                   </Link>
-                  {project.github && project.github !== site.github && (
+                  {project.github && (
                     <a className="card-link" href={project.github} target="_blank" rel="noreferrer" aria-label={`View ${project.title} on GitHub`}>
                       <Github size={16} aria-hidden="true" /> GitHub
                     </a>
@@ -54,6 +59,19 @@ export function ProjectGallery() {
               </div>
             </article>
         ))}
+        {showHelmetProject && (
+          <article className="project-card scroll-mt-24" id={helmetDetection.anchor}>
+            <div className="project-cover">
+              <HardHat className="project-cover-icon" aria-hidden="true" />
+              <h3>{helmetDetection.title}</h3>
+            </div>
+            <div className="project-card-content">
+              <span className="project-category">Computer vision project</span>
+              <p>{helmetDetection.summary}</p>
+              <ul className="tags" aria-label="Technologies"><li className="tag">{helmetDetection.technology}</li></ul>
+            </div>
+          </article>
+        )}
       </div>
     </>
   )

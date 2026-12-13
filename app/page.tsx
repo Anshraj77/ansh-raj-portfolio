@@ -23,7 +23,7 @@ export default function Home() {
     url: site.url,
     email: site.email,
     sameAs: [site.github, site.linkedin],
-    jobTitle: 'Project Coordination, Business Analysis, AI & Software Engineering',
+    jobTitle: site.title,
     alumniOf: { '@type': 'CollegeOrUniversity', name: education.school },
   }
 
@@ -82,8 +82,8 @@ export default function Home() {
               <h2 id="about-title" className="display">From requirements to working software.</h2>
             </Reveal>
             <Reveal delay={.08} className="about-body">
-              <p className="about-lead">I’m a computer science graduate with experience in AI engineering, full-stack development, CRM systems, and workflow automation.</p>
-              <p>I gather stakeholder requirements, turn them into development tasks, and document scope, process flows, and progress for developers and business teams.</p>
+              <p className="about-lead">I build full-stack apps and applied AI features. In a <Link className="inline-link" href="/projects/whykart#outcome">WhyKart ranking test</Link>, three electronics views moved an electronics product to the top of the feed.</p>
+              <p>My internships took me from connecting local language models to an Android app to building and testing CRM workflows.</p>
               <div className="fact-row"><span>Education</span><b>{education.degree} · {education.period}<br />{education.school} · {education.cgpa} CGPA</b></div>
             </Reveal>
           </div>

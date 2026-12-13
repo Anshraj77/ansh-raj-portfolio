@@ -17,7 +17,7 @@ export function ResumeLoading() {
   )
 }
 
-export function ResumePrelude({ children }: { children: ReactNode }) {
+export function ResumePrelude({ children, pdf }: { children: ReactNode; pdf: string }) {
   const { reduceMotion } = useInteractionPreferences()
   const [ready, setReady] = useState(false)
 
@@ -33,7 +33,7 @@ export function ResumePrelude({ children }: { children: ReactNode }) {
     <>
       <noscript>
         <style>{'.cv-prelude,.resume-open-content{display:none!important}'}</style>
-        <p className="container py-12"><a className="button button-primary" href="/Ansh-Raj-Resume.pdf">Open CV PDF</a></p>
+        <p className="container py-12"><a className="button button-primary" href={pdf}>Open CV PDF</a></p>
       </noscript>
       {!ready && <ResumeLoading />}
       <div className="resume-open-content" aria-busy={!ready} inert={!ready}>

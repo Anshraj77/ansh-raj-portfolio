@@ -1,9 +1,9 @@
 export const site = {
   name: 'Ansh Raj',
   location: 'Bengaluru, India',
-  title: 'Project Coordination | Business Analysis | AI & Software Engineering',
+  title: 'AI & Software Engineering',
   description:
-    'Portfolio of Ansh Raj — turning stakeholder needs into clear plans and AI-powered software.',
+    'Ansh Raj builds full-stack software and works on applied AI, from adaptive recommendations to computer vision.',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://ansh-raj-portfolio-vert.vercel.app',
   email: 'anshr8872@gmail.com',
   phone: '+91-8539996277',
@@ -23,8 +23,9 @@ export type Project = {
   title: string
   eyebrow: string
   summary: string
-  cover: string
-  coverAlt: string
+  cover?: string
+  coverAlt?: string
+  coverLabel?: string
   tags: string[]
   tech: string[]
   resumeSummary?: string
@@ -45,7 +46,8 @@ export const projects: Project[] = [
     eyebrow: 'Full-stack e-commerce demo',
     summary: 'A storefront with an adaptive product feed, recommendations shoppers can understand and adjust, and simulated checkout.',
     cover: '/whykart-cover.webp',
-    coverAlt: 'Concept art of a mint-lit shopping basket with parcels and electronic traces',
+    coverAlt: 'WhyKart storefront showing the search bar, shopping collections and product catalog',
+    coverLabel: 'Live storefront',
     resumeSummary: 'Built and deployed an adaptive storefront with explainable rankings, shopper preference controls, and a simulated checkout.',
     tags: ['Full Stack', 'Process/Documentation'],
     tech: ['React', 'TypeScript', 'Python', 'Flask', 'PostgreSQL', 'Redis Streams', 'Docker Compose'],
@@ -71,6 +73,7 @@ export const projects: Project[] = [
       'A healthcare app workflow that brings locally hosted LLM capabilities into an Android experience.',
     cover: '/careconnect-cover.webp',
     coverAlt: 'Concept art of a smartphone beside a violet medical cross',
+    coverLabel: 'Concept illustration',
     tags: ['AI/LLM', 'Full Stack', 'Process/Documentation'],
     tech: ['Python', 'Java', 'Android Studio', 'Ollama', 'REST APIs', 'LLMs'],
     problem:
@@ -87,17 +90,18 @@ export const projects: Project[] = [
       'Created documented, testable paths between app inputs, locally hosted models and user-facing responses.',
     learned:
       'I learned that a useful AI feature depends as much on validation, response states and clear handoffs as on the model choice.',
-    github: 'https://github.com/Anshraj77',
     flow: ['Capture input', 'Validate & prepare', 'Call local LLM', 'Handle response'],
   },
   {
     slug: 'lung-cancer-detection',
-    title: 'Lung Cancer Detection using ML',
-    eyebrow: 'CT scan classification study',
+    title: 'Lung Cancer Detection',
+    eyebrow: 'CT image classification study',
     summary:
-      'An end-to-end exploration of classifying CT scans as Normal, Benign or Malignant.',
+      'An academic study comparing SVM, Random Forest, KNN and CNN on 1,097 CT images.',
     cover: '/lung-study-cover.webp',
-    coverAlt: 'Concept art of lungs intersected by glowing imaging planes',
+    coverAlt: 'Accuracy chart saved in the classical machine-learning notebook comparing KNN, Random Forest and SVM',
+    coverLabel: 'Notebook output',
+    resumeSummary: 'Evaluated HOG and GLCM classifiers on 1,097 CT images and documented CNN results and image-level split limitations.',
     tags: ['Machine Learning', 'Process/Documentation'],
     tech: ['Python', 'OpenCV', 'Scikit-learn', 'CNN', 'SVM', 'Random Forest'],
     problem:
@@ -105,19 +109,43 @@ export const projects: Project[] = [
     role:
       'I worked across preprocessing, feature extraction, model comparison and documenting the classification workflow.',
     approach: [
-      'Prepared CT scan data for an end-to-end Normal / Benign / Malignant classification workflow.',
-      'Used HOG and GLCM to extract image features for traditional model experiments.',
-      'Compared SVM, Random Forest, KNN and CNN approaches to understand the trade-offs between them.',
-      'Documented the workflow and model evaluation process for clear review and iteration.',
+      'Resized CT images to 128 × 128 pixels and grouped them by the dataset labels: normal, benign and malignant.',
+      'Extracted HOG and GLCM features for SVM, Random Forest and KNN, then evaluated them on an image-level 80/20 split.',
+      'Trained a CNN on normalized image pixels using a separate, stratified 80/20 image split.',
     ],
     outcome:
-      'Produced a structured comparison of several classification approaches.',
+      'SVM reached 98.64% accuracy on the classical models’ 220-image test split. Random Forest reached 90.45% accuracy but only 38% recall for benign images, showing why class-level results matter.',
     learned:
-      'I learned to treat model selection as a traceable process: define the data path, compare approaches and document how decisions are made.',
+      'For the next experiment I would group images by patient before splitting and reserve a separate test set for the final comparison.',
     github: 'https://github.com/Anshraj77/Lung-Cancer-Detection-using-Machine-Learning-and-Deep-Learning-',
-    flow: ['Prepare CT scans', 'Extract features', 'Compare models', 'Review outputs'],
+    flow: ['Prepare CT images', 'Build model inputs', 'Train classifiers', 'Review errors'],
+  },
+  {
+    slug: 'pose-based-exercise-analysis',
+    title: 'Pose-Based Exercise Analysis',
+    eyebrow: 'Android computer vision prototype',
+    summary: 'An Android camera prototype that tracks body landmarks and counts squat repetitions from knee angles.',
+    tags: ['Machine Learning'],
+    tech: ['Java', 'CameraX', 'ML Kit Pose Detection'],
+    problem: 'A live camera preview needs to turn changing body positions into clear exercise feedback.',
+    role: 'I prototyped the Android pose overlay and rules for interpreting movement from body landmarks.',
+    approach: [
+      'Capture live frames with CameraX and track body landmarks with ML Kit Pose Detection.',
+      'Render a skeleton over the camera preview and calculate knee and shoulder angles.',
+      'Track squat phases with angle thresholds and count a repetition when the user returns to standing.',
+    ],
+    outcome: 'The prototype shows joint angles and movement feedback while processing live camera frames.',
+    learned: 'Joint-angle rules are easy to inspect, and reliable counting depends on keeping the relevant landmarks visible.',
+    flow: ['Read camera frames', 'Track landmarks', 'Calculate joint angles', 'Track movement phase'],
   },
 ]
+
+export const helmetDetection = {
+  title: 'Helmet Detection',
+  summary: 'Object detection work focused on identifying helmets with YOLOv8.',
+  technology: 'YOLOv8',
+  anchor: 'helmet-detection',
+}
 
 export const experiences = [
   {
