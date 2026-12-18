@@ -115,7 +115,7 @@ export function ResumeView({ variant }: { variant: keyof typeof versions }) {
           </section>
           <section>
             <h2>Certifications</h2>
-            <ul>{certifications.map((item) => <li key={item}>{item}</li>)}</ul>
+            <ul>{certifications.map(({ title, issuer, year }) => <li key={title}>{issuer} · {title}{/^\d{4}$/.test(year) && ` (${year})`}</li>)}</ul>
           </section>
         </article>
       </main>

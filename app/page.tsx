@@ -10,10 +10,11 @@ import { LivePortrait } from '@/components/live-portrait'
 import { PageLoading } from '@/components/page-loading'
 import { ProjectBackdrop } from '@/components/project-backdrop'
 import { ProjectGallery } from '@/components/project-gallery'
+import { Recommendations } from '@/components/recommendations'
 import { Reveal } from '@/components/reveal'
 import { SkillKeypad } from '@/components/skill-keypad'
 import { WorkExplorer } from '@/components/work-explorer'
-import { certifications, education, experiences, notes, site, workSteps } from '@/lib/content'
+import { certifications, education, experiences, notes, now, site, workSteps } from '@/lib/content'
 
 export const revalidate = 3600
 
@@ -159,7 +160,27 @@ export default function Home() {
         <section id="certifications" className="section border-t border-line" aria-labelledby="certifications-title">
           <div className="container">
             <Reveal className="section-heading"><h2 id="certifications-title" className="display">Certifications</h2></Reveal>
-            <ul className="cert-list">{certifications.map((certificate) => <li key={certificate}>{certificate}</li>)}</ul>
+            <ul className="cert-list">
+              {certifications.map(({ title, issuer, year, verifyUrl }) => (
+                <li key={title}>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="text-sm text-muted">{issuer} · {year}</p>
+                  {verifyUrl.startsWith('https://') ? <a className="inline-link text-sm" href={verifyUrl}>Verify credential</a> : <p className="text-sm text-muted">{verifyUrl}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <Recommendations />
+        <section id="now" className="section border-t border-line" aria-labelledby="now-title">
+          <div className="container split">
+            <div className="section-heading"><h2 id="now-title" className="display">Now</h2></div>
+            <dl>
+              <div className="fact-row"><dt>Currently building</dt><dd>{now.building}</dd></div>
+              <div className="fact-row"><dt>Currently learning</dt><dd>{now.learning}</dd></div>
+              <div className="fact-row"><dt>Open to work</dt><dd>{now.work}</dd></div>
+            </dl>
           </div>
         </section>
 

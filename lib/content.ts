@@ -278,10 +278,16 @@ export const skills = [
 ]
 
 export const certifications = [
-  'Oracle Agentic AI Foundations Associate (2026)',
-  'Infosys Springboard — Artificial Intelligence',
-  'LinkedIn Learning — SQL Essential Training',
+  { title: 'Agentic AI Foundations Associate', issuer: 'Oracle', year: '2026', verifyUrl: '{{TODO: Oracle credential verification URL}}' },
+  { title: 'Artificial Intelligence', issuer: 'Infosys Springboard', year: '{{TODO: Infosys Springboard completion year}}', verifyUrl: '{{TODO: Infosys Springboard credential verification URL}}' },
+  { title: 'SQL Essential Training', issuer: 'LinkedIn Learning', year: '{{TODO: LinkedIn Learning completion year}}', verifyUrl: '{{TODO: LinkedIn Learning credential verification URL}}' },
 ]
+
+export const now = {
+  building: '{{TODO: What you are currently building}}',
+  learning: '{{TODO: What you are currently learning}}',
+  work: 'Open to work in Bengaluru, India, and remote roles.',
+}
 
 export const workSteps = [
   ['01', 'Gather requirements', 'I listen for the user need, constraints and the decisions that matter.'],
