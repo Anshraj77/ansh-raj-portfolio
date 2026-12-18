@@ -47,6 +47,26 @@ export type Project = ProjectPreview & {
   nextStep?: string
 }
 
+export const helmetDetection: Project = {
+  slug: 'helmet-detection',
+  title: 'Motorcycle Helmet Detection',
+  eyebrow: 'Road safety · Computer vision',
+  summary: 'A YOLOv8 project that detects motorcyclists without helmets on public roads.',
+  cover: '/motorcycle-helmet-detection-cover.webp',
+  coverAlt: 'Detection box around the bare head of a motorcycle rider, with a helmeted rider in the next lane',
+  coverLabel: 'Road safety illustration',
+  tags: ['Machine Learning'],
+  tech: ['YOLOv8'],
+  problem: 'Identify motorcyclists without helmets in public-road imagery.',
+  role: '{{TODO: Motorcycle Helmet Detection scope and training setup}}',
+  approach: ['Apply YOLOv8 object detection to look for riders without helmets.', '{{TODO: Motorcycle Helmet Detection dataset, labels and split}}'],
+  outcome: '{{TODO: Motorcycle Helmet Detection precision, recall and mAP on a labelled test set}}',
+  metrics: [{ label: 'Held-out test set', value: '{{TODO: Motorcycle Helmet Detection test set size and evaluation results}}' }],
+  learned: '{{TODO: Motorcycle Helmet Detection representative model errors and what you changed}}',
+  nextStep: 'Evaluate errors separately for low-light scenes, distant riders and partially obscured heads.',
+  flow: ['Road imagery', 'YOLOv8 detector', 'Helmetless rider detections'],
+}
+
 export const projects: Project[] = [
   {
     slug: 'ruview',
@@ -124,8 +144,13 @@ export const projects: Project[] = [
     ],
     outcome:
       'Created documented, testable paths between app inputs, locally hosted models and user-facing responses.',
+    metrics: [
+      { label: 'Local LLM families assessed', value: '4', context: 'Llama 3.2, Qwen, Gemma and Nemotron' },
+      { label: 'Quality or latency evaluation', value: '{{TODO: CareConnect AI benchmark and test protocol}}' },
+    ],
     learned:
       'I learned that a useful AI feature depends as much on validation, response states and clear handoffs as on the model choice.',
+    nextStep: 'Build a repeatable evaluation suite for response quality, latency and handling invalid app inputs.',
     flow: ['Capture input', 'Validate & prepare', 'Call local LLM', 'Handle response'],
   },
   {
@@ -153,6 +178,7 @@ export const projects: Project[] = [
       'SVM reached 98.64% accuracy on the classical models’ 220-image test split. Random Forest reached 90.45% accuracy but only 38% recall for benign images, showing why class-level results matter.',
     learned:
       'For the next experiment I would group images by patient before splitting and reserve a separate test set for the final comparison.',
+    nextStep: 'Re-run model comparisons with a patient-level split, fit preprocessing on training data and reserve an independent test set.',
     github: 'https://github.com/Anshraj77/Lung-Cancer-Detection-using-Machine-Learning-and-Deep-Learning-',
     flow: ['Prepare CT images', 'Build model inputs', 'Train classifiers', 'Review errors'],
   },
@@ -175,21 +201,11 @@ export const projects: Project[] = [
     ],
     outcome: 'The prototype shows joint angles and movement feedback while processing live camera frames.',
     learned: 'Joint-angle rules are easy to inspect, and reliable counting depends on keeping the relevant landmarks visible.',
+    nextStep: 'Measure rep-count errors against annotated exercise clips from different camera positions.',
     flow: ['Read camera frames', 'Track landmarks', 'Calculate joint angles', 'Track movement phase'],
   },
+  helmetDetection,
 ]
-
-export const helmetDetection: ProjectPreview = {
-  slug: 'helmet-detection',
-  title: 'Motorcycle Helmet Detection',
-  eyebrow: 'Road safety · Computer vision',
-  summary: 'A YOLOv8 project that detects motorcyclists without helmets on public roads.',
-  cover: '/motorcycle-helmet-detection-cover.webp',
-  coverAlt: 'Detection box around the bare head of a motorcycle rider, with a helmeted rider in the next lane',
-  coverLabel: 'Road safety illustration',
-  tags: ['Machine Learning'],
-  tech: ['YOLOv8'],
-}
 
 export const experiences = [
   {

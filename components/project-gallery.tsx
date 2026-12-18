@@ -4,13 +4,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, Github } from 'lucide-react'
 import { useState } from 'react'
-import { helmetDetection, projects, type ProjectPreview } from '@/lib/content'
+import { projects } from '@/lib/content'
 
 const filters = ['All', 'AI/LLM', 'Machine Learning', 'Full Stack', 'Process/Documentation']
-const galleryProjects: (ProjectPreview & { caseUrl?: string })[] = [
-  ...projects.map((project) => ({ ...project, caseUrl: `/projects/${project.slug}` })),
-  helmetDetection,
-]
+const galleryProjects = projects.map((project) => ({ ...project, caseUrl: `/projects/${project.slug}` }))
 
 export function ProjectGallery() {
   const [active, setActive] = useState('All')
@@ -60,6 +57,7 @@ export function ProjectGallery() {
                     <Link className="card-link" href={project.caseUrl} aria-label={`Read the ${project.title} case study`}>
                       Case study <ArrowUpRight size={14} aria-hidden="true" />
                     </Link>
+                    {project.media && <Link className="card-link" href={`${project.caseUrl}#project-media`}>View media</Link>}
                     {project.github && (
                       <a className="card-link" href={project.github} target="_blank" rel="noreferrer" aria-label={`View ${project.title} on GitHub`}>
                         <Github size={16} aria-hidden="true" /> GitHub
