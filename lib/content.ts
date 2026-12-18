@@ -148,12 +148,12 @@ export const projects: Project[] = [
 
 export const helmetDetection: ProjectPreview = {
   slug: 'helmet-detection',
-  title: 'Helmet Detection',
-  eyebrow: 'YOLOv8 object detection',
-  summary: 'Object detection work focused on identifying helmets with YOLOv8.',
-  cover: '/helmet-detection-cover.webp',
-  coverAlt: 'Worker wearing an orange hard hat framed by an illustrative detection box',
-  coverLabel: 'Object detection illustration',
+  title: 'Motorcycle Helmet Detection',
+  eyebrow: 'Road safety · Computer vision',
+  summary: 'A YOLOv8 project that detects motorcyclists without helmets on public roads.',
+  cover: '/motorcycle-helmet-detection-cover.webp',
+  coverAlt: 'Detection box around the bare head of a motorcycle rider, with a helmeted rider in the next lane',
+  coverLabel: 'Road safety illustration',
   tags: ['Machine Learning'],
   tech: ['YOLOv8'],
 }

@@ -53,8 +53,8 @@ export function portfolioGuide(question: string): ChatReply {
   if (lungStudy && /lung|cancer|\bct scan/.test(text)) {
     return reply(`${lungStudy.summary} ${lungStudy.outcome}`, 'Read the model results', `/projects/${lungStudy.slug}#results-title`)
   }
-  if (/helmet|yolov8/.test(text)) {
-    return reply(helmetDetection.summary, 'See Helmet Detection', `/#${helmetDetection.slug}`)
+  if (/helmet|motorcycl|yolov8/.test(text)) {
+    return reply(helmetDetection.summary, `See ${helmetDetection.title}`, `/#${helmetDetection.slug}`)
   }
   if (poseAnalysis && /pose|exercise|squat/.test(text)) {
     return reply(poseAnalysis.summary, 'Read the pose analysis case study', `/projects/${poseAnalysis.slug}`)
