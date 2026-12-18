@@ -31,6 +31,8 @@ export type ProjectPreview = {
   tech: string[]
   github?: string
   liveUrl?: string
+  featured?: boolean
+  media?: { type: 'gif' | 'video' | 'screenshot'; src: string; label: string; description?: string }
 }
 
 export type Project = ProjectPreview & {
@@ -41,9 +43,31 @@ export type Project = ProjectPreview & {
   outcome: string
   learned: string
   flow: string[]
+  metrics?: { label: string; value: string; context?: string }[]
+  nextStep?: string
 }
 
 export const projects: Project[] = [
+  {
+    slug: 'ruview',
+    title: 'RuView',
+    featured: true,
+    eyebrow: 'WiFi sensing · Android',
+    summary: 'A WiFi-sensing platform with an Android app.',
+    cover: '/projects-planet.webp',
+    coverAlt: '',
+    coverLabel: 'Concept artwork',
+    tags: ['Machine Learning', 'Full Stack'],
+    tech: ['WiFi sensing', 'Android'],
+    problem: 'RuView explores using WiFi signals to sense activity and show useful information in an Android app. {{TODO: RuView sensing task and intended users}}',
+    role: '{{TODO: RuView components you built and your role}}',
+    approach: ['{{TODO: RuView hardware, signal processing and sensing model}}', '{{TODO: RuView service-to-Android integration}}'],
+    outcome: '{{TODO: RuView verified implementation status and evaluation outcome}}',
+    learned: '{{TODO: RuView engineering challenge, trade-off and lesson}}',
+    flow: ['WiFi signals', 'Sensing platform', 'Android app'],
+    metrics: [{ label: 'Evaluation', value: '{{TODO: RuView evaluation metric, measured value and test conditions}}' }],
+    nextStep: '{{TODO: RuView next engineering milestone}}',
+  },
   {
     slug: 'whykart',
     title: 'WhyKart',
@@ -52,6 +76,12 @@ export const projects: Project[] = [
     cover: '/whykart-cover.webp',
     coverAlt: 'WhyKart storefront showing the search bar, shopping collections and product catalog',
     coverLabel: 'Live storefront',
+    media: {
+      type: 'gif',
+      src: '/whykart-feed-demo.gif',
+      label: 'Watch the feed update',
+      description: 'In a fresh demo session, Studio Headphones Mini ranked first. After browsing four electronics products, the iPhone 17 moved to the first spot.',
+    },
     resumeSummary: 'Built and deployed an adaptive storefront with explainable rankings, shopper preference controls, and a simulated checkout.',
     tags: ['Full Stack', 'Process/Documentation'],
     tech: ['React', 'TypeScript', 'Python', 'Flask', 'PostgreSQL', 'Redis Streams', 'Docker Compose'],
@@ -64,7 +94,9 @@ export const projects: Project[] = [
       'Added automated checks for ranking and shopper controls and prepared a Docker Compose hosting configuration for a fictional catalog.',
     ],
     outcome: 'In a test fixture, three electronics views moved an electronics product to the top of the feed. Separate fixtures checked that gift activity stays out of the regular profile.',
+    metrics: [{ label: 'Electronics views before an electronics product ranked first', value: '3', context: 'Automated ranking fixture' }],
     learned: 'Explanations are easier to verify when the ranker records the exact signals it used to serve each item.',
+    nextStep: 'Evaluate recommendation quality on a wider set of browsing sessions and check how quickly the feed adapts to new interests.',
     github: 'https://github.com/Anshraj77/WhyKart',
     liveUrl: 'https://why-kart.vercel.app/',
     flow: ['Capture browsing activity', 'Process eligible events', 'Rank products', 'Explain the feed'],

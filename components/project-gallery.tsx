@@ -29,7 +29,7 @@ export function ProjectGallery() {
       <p className="sr-only" role="status">{visible.length} {visible.length === 1 ? 'project' : 'projects'} shown</p>
       <div className="project-grid">
         {visible.map((project) => {
-          const featured = active === 'All' && project.slug === 'whykart'
+          const featured = active === 'All' && Boolean(project.featured)
           return (
             <article className={featured ? 'project-card project-featured' : 'project-card'} id={project.slug} key={project.slug}>
               <figure className="project-cover">
@@ -44,7 +44,7 @@ export function ProjectGallery() {
                 <figcaption className="project-cover-label">{project.coverLabel}</figcaption>
               </figure>
               <div className="project-card-content">
-                <span className="project-category">{project.eyebrow}</span>
+                <span className="project-category">{project.featured && 'Featured · '}{project.eyebrow}</span>
                 <h3>{project.title}</h3>
                 <p>{project.summary}</p>
                 <ul className="tags" aria-label="Technologies">
