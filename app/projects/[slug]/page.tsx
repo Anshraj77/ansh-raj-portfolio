@@ -38,14 +38,12 @@ export default async function ProjectPage({ params }: Props) {
                 </a>
               )}
             </div>
-            {project.cover && (
-              <figure>
-                <div className="case-cover">
-                  <Image src={project.cover} alt={project.coverAlt ?? ''} fill priority sizes="(max-width: 760px) 94vw, (max-width: 1240px) 47vw, 550px" />
-                </div>
-                {project.coverLabel && <figcaption className="case-caption">{project.coverLabel}</figcaption>}
-              </figure>
-            )}
+            <figure>
+              <div className="case-cover">
+                <Image src={project.cover} alt={project.coverAlt} fill priority sizes="(max-width: 760px) 94vw, (max-width: 1240px) 47vw, 550px" />
+              </div>
+              <figcaption className="case-caption">{project.coverLabel}</figcaption>
+            </figure>
           </div>
         </div>
       </section>

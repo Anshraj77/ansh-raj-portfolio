@@ -18,24 +18,27 @@ export const education = {
   cgpa: '8.53',
 }
 
-export type Project = {
+export type ProjectPreview = {
   slug: string
   title: string
   eyebrow: string
   summary: string
-  cover?: string
-  coverAlt?: string
-  coverLabel?: string
+  cover: string
+  coverAlt: string
+  coverLabel: string
   tags: string[]
   tech: string[]
+  github?: string
+  liveUrl?: string
+}
+
+export type Project = ProjectPreview & {
   resumeSummary?: string
   problem: string
   role: string
   approach: string[]
   outcome: string
   learned: string
-  github?: string
-  liveUrl?: string
   flow: string[]
 }
 
@@ -98,9 +101,9 @@ export const projects: Project[] = [
     eyebrow: 'CT image classification study',
     summary:
       'An academic study comparing SVM, Random Forest, KNN and CNN on 1,097 CT images.',
-    cover: '/lung-study-cover.webp',
-    coverAlt: 'Accuracy chart saved in the classical machine-learning notebook comparing KNN, Random Forest and SVM',
-    coverLabel: 'Notebook output',
+    cover: '/lung-ct-cover.webp',
+    coverAlt: 'Illustrated chest CT slice with both lungs outlined and a sample region highlighted in violet',
+    coverLabel: 'CT illustration',
     resumeSummary: 'Evaluated HOG and GLCM classifiers on 1,097 CT images and documented CNN results and image-level split limitations.',
     tags: ['Machine Learning', 'Process/Documentation'],
     tech: ['Python', 'OpenCV', 'Scikit-learn', 'CNN', 'SVM', 'Random Forest'],
@@ -125,6 +128,9 @@ export const projects: Project[] = [
     title: 'Pose-Based Exercise Analysis',
     eyebrow: 'Android computer vision prototype',
     summary: 'An Android camera prototype that tracks body landmarks and counts squat repetitions from knee angles.',
+    cover: '/pose-analysis-cover.webp',
+    coverAlt: 'Athlete in a squat with tracking points at the shoulder, hip, knee and ankle',
+    coverLabel: 'Pose tracking illustration',
     tags: ['Machine Learning'],
     tech: ['Java', 'CameraX', 'ML Kit Pose Detection'],
     problem: 'A live camera preview needs to turn changing body positions into clear exercise feedback.',
@@ -140,11 +146,16 @@ export const projects: Project[] = [
   },
 ]
 
-export const helmetDetection = {
+export const helmetDetection: ProjectPreview = {
+  slug: 'helmet-detection',
   title: 'Helmet Detection',
+  eyebrow: 'YOLOv8 object detection',
   summary: 'Object detection work focused on identifying helmets with YOLOv8.',
-  technology: 'YOLOv8',
-  anchor: 'helmet-detection',
+  cover: '/helmet-detection-cover.webp',
+  coverAlt: 'Worker wearing an orange hard hat framed by an illustrative detection box',
+  coverLabel: 'Object detection illustration',
+  tags: ['Machine Learning'],
+  tech: ['YOLOv8'],
 }
 
 export const experiences = [

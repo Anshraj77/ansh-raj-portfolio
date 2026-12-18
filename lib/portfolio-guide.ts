@@ -54,7 +54,7 @@ export function portfolioGuide(question: string): ChatReply {
     return reply(`${lungStudy.summary} ${lungStudy.outcome}`, 'Read the model results', `/projects/${lungStudy.slug}#results-title`)
   }
   if (/helmet|yolov8/.test(text)) {
-    return reply(helmetDetection.summary, 'See Helmet Detection', `/#${helmetDetection.anchor}`)
+    return reply(helmetDetection.summary, 'See Helmet Detection', `/#${helmetDetection.slug}`)
   }
   if (poseAnalysis && /pose|exercise|squat/.test(text)) {
     return reply(poseAnalysis.summary, 'Read the pose analysis case study', `/projects/${poseAnalysis.slug}`)
