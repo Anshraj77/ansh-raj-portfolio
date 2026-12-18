@@ -1,7 +1,7 @@
 export const site = {
   name: 'Ansh Raj',
   location: 'Bengaluru, India',
-  title: 'AI & Software Engineering',
+  title: 'AI/ML Engineer',
   description:
     'Ansh Raj builds full-stack software and works on applied AI, from adaptive recommendations to computer vision.',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://ansh-raj-portfolio-vert.vercel.app',
@@ -9,6 +9,7 @@ export const site = {
   phone: '+91-8539996277',
   github: 'https://github.com/Anshraj77',
   linkedin: 'https://www.linkedin.com/in/ansh-raj-953672244/',
+  bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || '{{TODO: Cal.com or Calendly booking URL}}',
 }
 
 export const education = {

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowDown, ArrowUpRight, FileText, Keyboard, MapPin } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, Download, MapPin } from 'lucide-react'
 import { AmbientScene } from '@/components/ambient-scene'
 import { ContactDial } from '@/components/contact-dial'
 import { ContactForm } from '@/components/contact-form'
@@ -16,6 +16,12 @@ import { WorkExplorer } from '@/components/work-explorer'
 import { certifications, education, experiences, notes, site, workSteps } from '@/lib/content'
 
 export default function Home() {
+  const proof = [
+    { value: experiences.length, label: 'engineering internships', href: '#experience' },
+    { value: '~20%', label: 'API response-time improvement I contributed to', href: '#experience' },
+    { value: '1,097', label: 'CT images in my model comparison', href: '/projects/lung-cancer-detection#results-title' },
+    { value: education.cgpa, label: 'B.Tech CGPA', href: '#about' },
+  ]
   const personSchema = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -41,18 +47,17 @@ export default function Home() {
           <div className="container hero-stack">
             <Reveal className="hero-intro">
               <h1 id="intro-title" className="display">{site.name}</h1>
-              <p className="hero-role">AI &amp; software engineering</p>
+              <p className="hero-role">{site.title}</p>
             </Reveal>
             <Reveal delay={.1} className="hero-visual">
               <div className="hero-orbit" aria-hidden="true" />
               <LivePortrait />
             </Reveal>
             <Reveal className="hero-details">
-              <p className="hero-copy">I build full-stack apps and local AI integrations, and turn stakeholder requirements into workflows teams can implement and test.</p>
+              <p className="hero-copy">I’m an early-career AI/ML engineer who ships full-stack apps and features powered by locally hosted language models.</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="#projects">Explore projects <ArrowDown size={17} aria-hidden="true" /></a>
-                <a className="button" href="#skills">Explore skills <Keyboard size={17} aria-hidden="true" /></a>
-                <Link className="button" href="/resume" prefetch={false}>View CV <FileText size={16} aria-hidden="true" /></Link>
+                <a className="button button-primary" href="/Ansh-Raj-Resume.pdf" download>Download CV (PDF) <Download size={16} aria-hidden="true" /></a>
+                <a className="button" href={site.bookingUrl.startsWith('https://') ? site.bookingUrl : '#contact'}>Book a 15-min call <CalendarDays size={16} aria-hidden="true" /></a>
               </div>
               <div className="hero-meta">
                 <span className="availability"><span aria-hidden="true" /> Open to opportunities</span>
@@ -61,6 +66,12 @@ export default function Home() {
             </Reveal>
           </div>
         </section>
+
+        <ul className="container grid grid-cols-2 gap-4 border-y border-line py-5 md:grid-cols-4" aria-label="Engineering evidence">
+          {proof.map(({ value, label, href }) => (
+            <li key={label}><Link className="block hover:underline" href={href}><b className="block text-xl">{value}</b><span className="text-sm text-muted">{label}</span></Link></li>
+          ))}
+        </ul>
 
         <section id="projects" className="section selected-work" aria-labelledby="projects-title">
           <div className="container">
@@ -184,7 +195,8 @@ export default function Home() {
             <Reveal className="contact-panel">
               <div>
                 <h2 id="contact-title" className="display">Let’s talk.</h2>
-                <p>I’m open to opportunities in AI and software engineering, business analysis, and project coordination.</p>
+                <p>I’m open to AI/ML engineering and software engineering roles.</p>
+                <p>I can also discuss business analysis and project coordination work.</p>
                 <ContactDial />
               </div>
               <div className="contact-compose">
