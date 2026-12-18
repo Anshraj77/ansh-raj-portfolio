@@ -432,6 +432,9 @@ html:has(.chat-window[open]) { overflow: hidden; }
 .prose { max-width: 46rem; padding: 9rem 0 5rem; }
 .prose h1 { margin: 1rem 0; font-size: clamp(2.8rem, 6vw, 5rem); line-height: .95; }
 .prose h2 { margin-top: 2rem; font-size: 1.7rem; letter-spacing: -.04em; }
+.prose h2[id] { scroll-margin-top: 6rem; }
+.prose pre { margin: 1rem 0; overflow: auto; border-radius: .55rem; background: #0d1117; }
+.prose pre code { display: block; padding: 1rem; background: transparent; color: #e6edf3; }
 .prose p, .prose li { color: var(--muted); font-size: 1.03rem; }
 .prose code { padding: .08rem .25rem; background: var(--accent-soft); color: var(--accent-strong); }
 .resume-main { padding: 6rem 0 3rem; background: var(--surface); }

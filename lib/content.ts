@@ -295,12 +295,17 @@ export const notes = [
     slug: 'ollama-local-llms',
     title: 'What I learned integrating local LLMs with Ollama',
     date: '2026',
+    tags: ['Ollama', 'LLMs'],
     summary: 'A practical note on making model calls fit an app workflow, from input validation to response handling.',
   },
   {
     slug: 'vendor-feedback-to-dev-tasks',
     title: 'Turning vendor feedback into clear development tasks',
     date: '2025',
+    tags: ['CRM', 'Workflows'],
     summary: 'How I approached the handoff from customer and vendor workflow feedback to work a development team could act on.',
   },
+  { slug: 'qlora-fine-tuning', title: 'Fine-tuning with QLoRA: what worked and what didn’t', date: 'Draft', tags: ['QLoRA', 'LLMs'], summary: 'How I would check data quality, compare against a baseline and record failures in a QLoRA experiment.' },
+  { slug: 'yolov8-helmet-detector', title: 'Training a YOLOv8 helmet detector: data, metrics, mistakes', date: 'Draft', tags: ['YOLOv8', 'Computer vision'], summary: 'An evaluation checklist for detecting helmetless riders in road imagery.' },
+  { slug: 'ml-kit-squat-counting', title: 'Counting squats with ML Kit pose landmarks: angle thresholds and edge cases', date: 'Draft', tags: ['Android', 'ML Kit'], summary: 'How two knee-angle thresholds turn live pose landmarks into a repetition counter.' },
 ]

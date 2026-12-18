@@ -1,0 +1,33 @@
+﻿---
+title: "Counting squats with ML Kit pose landmarks: angle thresholds and edge cases"
+description: Joint angles and state transitions in an Android squat-counting prototype.
+---
+
+# Counting squats with ML Kit pose landmarks: angle thresholds and edge cases
+
+The Android prototype uses CameraX frames and ML Kit landmarks to track movement. The counter uses two different thresholds so minor angle changes around one cutoff don’t count a new rep.
+
+## Translate landmarks into movement
+
+Compute the knee angle from hip, knee and ankle points. When tracking is stable, store whether the user has entered the down phase.
+
+~~~java
+if (!squatDown && kneeAngle < 105f) {
+    squatDown = true;
+} else if (squatDown && kneeAngle > 155f) {
+    squatDown = false;
+    squatReps++;
+}
+~~~
+
+## Test lost landmarks
+
+Treat an occlusion during the down phase as ambiguous. Compare full reps, partial reps and frames where the ankle or knee moves outside the camera view.
+
+## Compare against manual counts
+
+Group labelled clips by camera position and report absolute differences between the prototype and manual annotations.
+
+`{{TODO: squat clip count, measured rep error and one documented edge case}}`
+
+[Pose-Based Exercise Analysis case study](/projects/pose-based-exercise-analysis)

@@ -1,0 +1,32 @@
+﻿---
+title: "Fine-tuning with QLoRA: what worked and what didn’t"
+description: Data validation, baselines and error review for QLoRA experiments.
+---
+
+# Fine-tuning with QLoRA: what worked and what didn’t
+
+At Intuitive Robotics I contributed to dataset preparation, validation and QLoRA experiments. The following is an evaluation plan with space for the recorded runs.
+
+## Keep an untouched evaluation split
+
+Deduplicate before splitting and review the smallest set of examples that captures each failure mode. Keep case variants together to avoid evaluating on near copies of training prompts.
+
+~~~python
+def group_examples(examples):
+    groups = {}
+    for row in examples:
+        groups.setdefault(row["case_id"], []).append(row)
+    return groups
+~~~
+
+## Compare against the original model
+
+Fix the prompt format, evaluation set and response rubric before comparing the base model with an adapter. Check whether corrected examples improve without introducing regressions elsewhere.
+
+`{{TODO: QLoRA base model, dataset size, hyperparameters, observed gains and failed run}}`
+
+## Record the trade-offs
+
+Track response quality, memory and latency alongside each run. Add representative validation failures and the change that addressed each one.
+
+[CareConnect AI case study](/projects/careconnect-ai)

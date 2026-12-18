@@ -1,0 +1,31 @@
+﻿---
+title: "Training a YOLOv8 helmet detector: data, metrics, mistakes"
+description: An evaluation plan for identifying helmetless riders in road imagery.
+---
+
+# Training a YOLOv8 helmet detector: data, metrics, mistakes
+
+The project focuses on motorcyclists without helmets on public roads. This note outlines how I would document the training run and test the detector.
+
+## Label the rider’s head consistently
+
+Write down how to treat occlusion and ambiguous views before labelling. Group frames from the same recording before making train and test splits.
+
+~~~yaml
+# Example class schema to confirm against the dataset.
+names:
+  0: helmet
+  1: no_helmet
+~~~
+
+## Look beyond a single score
+
+Report precision, recall and mAP with confidence thresholds and IoU settings. Look at false negatives for small or obscured heads and false positives from background objects.
+
+`{{TODO: YOLOv8 dataset source, split, training settings, scores and two real failure examples}}`
+
+## Rerun the hardest scenes
+
+Keep a labelled group of low-light, crowded and distant-rider scenes. Compare results with identical thresholds after each dataset or model change.
+
+[Motorcycle Helmet Detection case study](/projects/helmet-detection)
