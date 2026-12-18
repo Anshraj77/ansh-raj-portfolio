@@ -15,6 +15,8 @@ import { SkillKeypad } from '@/components/skill-keypad'
 import { WorkExplorer } from '@/components/work-explorer'
 import { certifications, education, experiences, notes, site, workSteps } from '@/lib/content'
 
+export const revalidate = 3600
+
 export default function Home() {
   const proof = [
     { value: experiences.length, label: 'engineering internships', href: '#experience' },
