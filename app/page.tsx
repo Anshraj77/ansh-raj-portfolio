@@ -18,7 +18,7 @@ import { Reveal } from '@/components/reveal'
 import { SkillKeypad } from '@/components/skill-keypad'
 import { SplatDiorama } from '@/components/splat-diorama'
 import { WorkExplorer } from '@/components/work-explorer'
-import { certifications, education, experiences, notes, now, site, workSteps } from '@/lib/content'
+import { certifications, education, experiences, notes, site, workSteps } from '@/lib/content'
 
 export const revalidate = 3600
 
@@ -259,19 +259,6 @@ export default function Home() {
         </section>
 
         <Recommendations />
-        <section id="now" className="section border-t border-line" aria-labelledby="now-title">
-          <div className="container split">
-            <div className="section-heading">
-              <span className="eyebrow">Current Status</span>
-              <h2 id="now-title" className="display">Now</h2>
-            </div>
-            <dl>
-              <div className="fact-row"><dt>Currently building</dt><dd>{now.building}</dd></div>
-              <div className="fact-row"><dt>Currently learning</dt><dd>{now.learning}</dd></div>
-              <div className="fact-row"><dt>Open to work</dt><dd>{now.work}</dd></div>
-            </dl>
-          </div>
-        </section>
 
         <section id="github" className="section border-t border-line" aria-labelledby="github-title">
           <div className="container">
