@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { ResumeView } from '@/components/resume-view'
 
 export const metadata: Metadata = {
-  title: 'AI & Software Engineering Résumé',
-  description: 'Engineering résumé for Ansh Raj, featuring WhyKart, applied machine learning and software development.',
+  title: 'AI/ML Engineering Résumé',
+  description: 'Engineering résumé for Ansh Raj, featuring RuView, WhyKart and applied machine learning.',
   alternates: { canonical: '/resume' },
 }
 

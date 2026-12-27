@@ -2,6 +2,7 @@ export const site = {
   name: 'Ansh Raj',
   location: 'Bengaluru, India',
   title: 'AI/ML Engineer',
+  intro: 'I’m an early-career AI/ML engineer who ships full-stack apps and features powered by locally hosted language models.',
   description:
     'Ansh Raj builds full-stack software and works on applied AI, from adaptive recommendations to computer vision.',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://ansh-raj-portfolio-vert.vercel.app',
@@ -69,9 +70,40 @@ export const helmetDetection: Project = {
 
 export const projects: Project[] = [
   {
+    slug: 'novapryx',
+    title: 'NovaPryx',
+    featured: true,
+    eyebrow: 'AI workflow automation · Full-stack',
+    summary: 'An AI-powered lead qualification and durable workflow automation platform designed to make business actions explainable, reviewable, and traceable.',
+    cover: '/novapryx-cover.svg',
+    coverAlt: 'NovaPryx pipeline showing 0–100 lead scoring, LangGraph and Celery checkpoints, SHA-256 second-person approval, and consented Slack or SMTP dispatch',
+    coverLabel: 'Workflow architecture',
+    resumeSummary: 'Built a multi-tenant AI lead qualification and durable workflow automation platform using Next.js, FastAPI, LangGraph, Celery, PostgreSQL RLS, and Ollama/OpenAI.',
+    tags: ['AI/LLM', 'Full Stack', 'Process/Documentation'],
+    tech: ['Next.js', 'FastAPI', 'LangGraph', 'PostgreSQL', 'Celery', 'Redis', 'Ollama', 'Docker'],
+    problem: 'Many AI demos can call a language model, but business teams need actions that are grounded in evidence, paused for human approval when risky, isolated per workspace, and safe against duplicate external side effects.',
+    role: 'I architected and built the platform across the Next.js frontend, FastAPI backend, LangGraph and Celery durable workflow runtime, PostgreSQL Row-Level Security policies, and OpenAI/Ollama provider adapters.',
+    approach: [
+      'Implemented deterministic 0–100 lead scoring (Fit 40 + Budget 25 + Timing 20 + Specificity 15) with optional structured quote extraction through OpenAI or Ollama.',
+      'Built versioned JSON workflows backed by LangGraph PostgreSQL checkpoints, Celery worker recovery, draft revisions, and second-person approval bound to SHA-256 snapshot digests.',
+      'Enforced two-layer tenant isolation with FastAPI RBAC and PostgreSQL Row-Level Security, alongside Argon2id auth, CSRF checks, HMAC-SHA256 webhook intake, and Fernet-encrypted API credentials.',
+      'Added an idempotent outbox for Slack and SMTP delivery, a Support case triage dashboard, and a public synthetic scoring walkthrough at /demo.',
+    ],
+    outcome: 'Verified live locally across Docker Compose, PostgreSQL RLS isolation, Celery worker restart recovery, and Ollama streaming; deployed the frontend and public /demo walkthrough on Vercel with a FastAPI backend on Render and Neon PostgreSQL.',
+    metrics: [
+      { label: 'Deterministic lead scoring', value: '0–100', context: 'Fit 40 + Budget 25 + Timing 20 + Specificity 15' },
+      { label: 'Support triage dataset', value: '100 cases', context: 'Loaded on live Vercel-to-Render API without duplicates' },
+      { label: 'Backend test suite', value: '21 tests', context: 'PostgreSQL isolation, approvals, and replay recovery' },
+    ],
+    learned: 'Separating LLM evidence extraction from deterministic scoring rules and binding human approvals to SHA-256 payload digests keeps automated workflows auditable and safe to replay.',
+    nextStep: 'Verify live Slack delivery against a dedicated test workspace and expand live provider evaluation benchmarks.',
+    github: 'https://github.com/Anshraj77/NovaPryx',
+    liveUrl: 'https://novapryx.vercel.app/',
+    flow: ['Intake & score leads', 'LangGraph + Celery run', 'Second-person approval', 'Consented Slack / SMTP'],
+  },
+  {
     slug: 'ruview',
     title: 'RuView',
-    featured: true,
     eyebrow: 'WiFi sensing · Android',
     summary: 'A WiFi-sensing platform with an Android app.',
     cover: '/projects-planet.webp',
@@ -287,6 +319,21 @@ export const now = {
   building: '{{TODO: What you are currently building}}',
   learning: '{{TODO: What you are currently learning}}',
   work: 'Open to work in Bengaluru, India, and remote roles.',
+}
+
+export const recruiter = {
+  availability: '{{TODO: Availability to join and notice period}}',
+  roles: [
+    { role: 'AI/ML Engineer', work: 'Compared four classifiers on 1,097 CT images and documented evaluation limitations.', evidence: 'Lung study results', href: '/projects/lung-cancer-detection#results-title' },
+    { role: 'Applied AI Engineer', work: 'Integrated and evaluated locally hosted language models through Ollama REST APIs.', evidence: 'CareConnect AI', href: '/projects/careconnect-ai' },
+    { role: 'Full-Stack Software Engineer', work: 'Built and deployed a storefront with explainable recommendations, shopper controls and simulated checkout.', evidence: 'WhyKart', href: '/projects/whykart' },
+  ],
+  skills: [
+    ['Languages', 'Python, Java, TypeScript, JavaScript, SQL'],
+    ['Software', 'React, Node.js, Flask, REST APIs, PostgreSQL, Redis Streams, Docker'],
+    ['Applied AI', 'Ollama, QLoRA, ML Kit Pose Detection, OpenCV, scikit-learn, TensorFlow'],
+    ['Testing and automation', 'API testing, Jira, n8n, Python automation'],
+  ],
 }
 
 export const workSteps = [

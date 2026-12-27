@@ -5,7 +5,7 @@ import { FileText, FolderKanban, Home, Keyboard, Layers3, Mail, Search, StickyNo
 import { useEffect, useState } from 'react'
 
 const pages = [
-  ['Home', '/', Home], ['Projects', '/#projects', FolderKanban], ['WhyKart', '/projects/whykart', FolderKanban], ['Capabilities', '/#capabilities', Layers3], ['Skills', '/#skills', Keyboard], ['Notes', '/notes', StickyNote], ['Resume', '/resume', FileText], ['Contact', '/#contact', Mail],
+  ['Home', '/', Home], ['Projects', '/#projects', FolderKanban], ['NovaPryx', '/projects/novapryx', FolderKanban], ['WhyKart', '/projects/whykart', FolderKanban], ['Capabilities', '/#capabilities', Layers3], ['Skills', '/#skills', Keyboard], ['Notes', '/notes', StickyNote], ['Resume', '/resume', FileText], ['Contact', '/#contact', Mail],
 ] as const
 
 export function CommandMenu() {

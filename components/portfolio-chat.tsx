@@ -3,9 +3,9 @@
 import Link from 'next/link'
 import { MessageSquare, Plus, Send, Sparkles, X } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
-import { chatPrompts, MAX_CHAT_MESSAGES, MAX_QUESTION_LENGTH, type ChatMessage, type ChatReply } from '@/lib/chat-shared'
+import { chatPrompts, MAX_CHAT_MESSAGES, MAX_QUESTION_LENGTH, type ChatMessage, type ChatReply, type ChatEvent } from '@/lib/chat-shared'
 
-type ChatEntry = ChatMessage & Pick<Partial<ChatReply>, 'mode' | 'source'>
+type ChatEntry = ChatMessage & Pick<Partial<ChatReply>, 'mode' | 'sources' | 'fallback'>
 type ChatControl = { openChat: (question?: string) => void; dialogId: string }
 const ChatContext = createContext<ChatControl | null>(null)
 
@@ -71,11 +71,39 @@ export function PortfolioChat({ children, modelConfigured }: { children: ReactNo
         body: JSON.stringify({ messages: conversation.slice(-MAX_CHAT_MESSAGES).map(({ role, content }) => ({ role, content })) }),
         signal: AbortSignal.timeout(26_000),
       })
-      const result = await response.json().catch(() => null) as (ChatReply & { error?: string }) | null
-      if (!response.ok || !result?.answer) {
+      if (!response.ok || !response.body) {
+        const result = await response.json().catch(() => null) as { error?: string } | null
         throw new Error(result?.error || (response.status === 429 ? 'Chat is busy. Try again in a minute.' : 'Chat is temporarily unavailable. Try again.'))
       }
-      setMessages([...conversation, { role: 'assistant', content: result.answer, mode: result.mode, source: result.source }])
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      let answer = ''
+      let complete = false
+      try {
+        while (!complete) {
+          const { value, done } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n')
+          buffer = lines.pop() ?? ''
+          for (const line of lines.filter(Boolean)) {
+            const event = JSON.parse(line) as ChatEvent
+            if (event.type === 'delta') {
+              answer += event.text
+              setMessages([...conversation, { role: 'assistant', content: answer }])
+            } else {
+              const { mode, sources, fallback } = event
+              setMessages([...conversation, { role: 'assistant', content: answer, mode, sources, fallback }])
+              complete = true
+            }
+          }
+        }
+        if (!complete) throw new Error('The reply was interrupted. Try again.')
+      } finally {
+        await reader.cancel().catch(() => undefined)
+        reader.releaseLock()
+      }
     } catch (failure) {
       setMessages(conversation.slice(0, -1))
       setInput((draft) => draft || content)
@@ -120,7 +148,7 @@ export function PortfolioChat({ children, modelConfigured }: { children: ReactNo
           </header>
           <div ref={log} className="chat-messages" role="log" aria-label="Conversation" aria-live="polite">
             <div className="message assistant">
-              {modelConfigured ? 'Hi! Ask me about Ansh’s projects, experience, or anything you’re curious about.' : 'Hi! I can share highlights from Ansh’s projects, experience, and skills.'}
+              Hi! Ask about Ansh’s projects, experience, skills or notes.
             </div>
             {messages.length === 0 && <div className="chat-suggestions">{chatPrompts.map((question) => (
               <button key={question} type="button" onClick={() => void send(question)}>{question}</button>
@@ -128,8 +156,11 @@ export function PortfolioChat({ children, modelConfigured }: { children: ReactNo
             {messages.map((message, index) => (
               <div key={index} className={`message ${message.role}`}>
                 {message.mode === 'guide' && <span className="message-label">Portfolio guide</span>}
+                {message.fallback && <span className="message-label">AI search is unavailable. Showing the portfolio guide.</span>}
                 <p>{message.content}</p>
-                {message.source && <Link href={message.source.href} onClick={() => dialog.current?.close()}>{message.source.label}</Link>}
+                {message.sources && <div className="flex flex-wrap gap-2">{message.sources.map(({ label, href }) => (
+                  <Link className="tag" key={`${href}-${label}`} href={href} onClick={() => dialog.current?.close()}>{label}</Link>
+                ))}</div>}
               </div>
             ))}
             {busy && <div className="message assistant typing" role="status"><span /><span /><span /><span className="sr-only">Waiting for a reply</span></div>}

@@ -1,9 +1,11 @@
 'use client'
 
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Atom, Bot, CheckCircle2, Container, Database, FlaskConical, ListChecks, PanelsTopLeft, Plug, Radio, ScanLine, Server, Workflow } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { skills } from '@/lib/content'
+import { useInteractionPreferences } from './interaction-preferences'
 
 const sources = {
   whykart: { label: 'See WhyKart', href: '/projects/whykart' },
@@ -43,14 +45,28 @@ export function SkillKeypad() {
   const [active, setActive] = useState(0)
   const [pressed, setPressed] = useState(-1)
   const timer = useRef<number | undefined>(undefined)
+  const systemReduce = useReducedMotion()
+  const { reduceMotion } = useInteractionPreferences()
+  const noMotion = reduceMotion || Boolean(systemReduce)
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  function select(next: number) {
+  function select(next: number, event?: MouseEvent<HTMLButtonElement>) {
     setActive(next)
     setPressed(next)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setPressed(-1), 180)
+    if (event) {
+      const rect = event.currentTarget.getBoundingClientRect()
+      const color = getComputedStyle(event.currentTarget).getPropertyValue('--key-cap').trim()
+      window.dispatchEvent(new CustomEvent('portfolio:skill-pulse', {
+        detail: {
+          clientX: rect.left + rect.width / 2,
+          clientY: rect.top + rect.height / 2,
+          color,
+        },
+      }))
+    }
   }
 
   function chooseWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
@@ -83,7 +99,7 @@ export function SkillKeypad() {
       <div className="skill-board">
         <div className="skill-keypad" role="tablist" aria-label="Skills and tools" aria-describedby={`${id}-hint`} onKeyDown={chooseWithKeyboard}>
           {keys.map(({ name, mark: Mark, tone }, index) => (
-            <button key={name} type="button" className="skill-key" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={index === active} data-pressed={index === pressed} data-tone={tone} tabIndex={index === active ? 0 : -1} data-sound="key" onClick={() => select(index)}>
+            <button key={name} type="button" className="skill-key" role="tab" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={index === active} data-pressed={index === pressed} data-tone={tone} tabIndex={index === active ? 0 : -1} data-sound="key" onClick={(event) => select(index, event)}>
               <span className="skill-key-face">
                 <span className="skill-key-mark" aria-hidden="true">{typeof Mark === 'string' ? Mark : <Mark size={29} />}</span>
                 <span className="skill-key-label">{name}</span>
@@ -93,14 +109,29 @@ export function SkillKeypad() {
         </div>
       </div>
       <div className="skill-screen">
-        {keys.map(({ name, area, source, detail }, index) => (
-          <div key={name} className="skill-panel" role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={index !== active} tabIndex={0}>
-            <span className="skill-area">{skills[area].name}</span>
-            <h3>{name}</h3>
-            <p>{detail}</p>
-            <Link className="card-link" href={sources[source].href}>{sources[source].label} <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          </div>
-        ))}
+        <AnimatePresence mode="wait" initial={false}>
+          {keys.map(({ name, area, source, detail }, index) => (
+            index === active ? (
+              <motion.div
+                key={name}
+                className="skill-panel"
+                role="tabpanel"
+                id={`${id}-panel-${index}`}
+                aria-labelledby={`${id}-tab-${index}`}
+                tabIndex={0}
+                initial={noMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={noMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <span className="skill-area">{skills[area].name}</span>
+                <h3>{name}</h3>
+                <p>{detail}</p>
+                <Link className="card-link" href={sources[source].href}>{sources[source].label} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              </motion.div>
+            ) : null
+          ))}
+        </AnimatePresence>
       </div>
     </div>
   )

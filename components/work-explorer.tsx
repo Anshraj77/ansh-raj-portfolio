@@ -1,8 +1,10 @@
 'use client'
 
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Bot, Braces, CheckCircle2, ChevronRight, Database, GitBranch, ListChecks, MessageSquare, Monitor, Network, Workflow } from 'lucide-react'
 import Link from 'next/link'
 import { useId, useState, type KeyboardEvent } from 'react'
+import { useInteractionPreferences } from './interaction-preferences'
 
 const tracks = [
   {
@@ -46,6 +48,9 @@ const tracks = [
 export function WorkExplorer() {
   const id = useId()
   const [active, setActive] = useState(0)
+  const systemReduce = useReducedMotion()
+  const { reduceMotion } = useInteractionPreferences()
+  const noMotion = reduceMotion || Boolean(systemReduce)
 
   function chooseWithKeyboard(event: KeyboardEvent<HTMLDivElement>) {
     const shortcuts: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, Home: -active, End: tracks.length - 1 - active }
@@ -77,28 +82,35 @@ export function WorkExplorer() {
           </button>
         ))}
       </div>
-      {tracks.map(({ title, detail, proof, steps }, index) => (
-        <div
-          className="track-panel"
-          key={title}
-          role="tabpanel"
-          id={`${id}-panel-${index}`}
-          aria-labelledby={`${id}-tab-${index}`}
-          hidden={index !== active}
-        >
-          <ol className="track-flow" aria-label="Typical workflow">
-            {steps.map(({ label, icon: Icon }) => (
-              <li key={label}>
-                <span className="track-node"><Icon size={22} aria-hidden="true" /></span>
-                <span>{label}</span>
-              </li>
-            ))}
-          </ol>
-          <h3>{title}</h3>
-          <p>{detail}</p>
-          <Link className="card-link" href={proof.href}>{proof.label} <ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </div>
-      ))}
+      <AnimatePresence mode="wait" initial={false}>
+        {tracks.map(({ title, detail, proof, steps }, index) => (
+          index === active ? (
+            <motion.div
+              className="track-panel"
+              key={title}
+              role="tabpanel"
+              id={`${id}-panel-${index}`}
+              aria-labelledby={`${id}-tab-${index}`}
+              initial={noMotion ? false : { opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={noMotion ? undefined : { opacity: 0, x: -8 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <ol className="track-flow" aria-label="Typical workflow">
+                {steps.map(({ label, icon: Icon }) => (
+                  <li key={label}>
+                    <span className="track-node"><Icon size={22} aria-hidden="true" /></span>
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ol>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+              <Link className="card-link" href={proof.href}>{proof.label} <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            </motion.div>
+          ) : null
+        ))}
+      </AnimatePresence>
     </div>
   )
 }

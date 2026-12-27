@@ -3,22 +3,17 @@ import { ArrowLeft, Download } from 'lucide-react'
 import { Header } from '@/components/header'
 import { PrintResumeButton } from '@/components/print-resume'
 import { ResumePrelude } from '@/components/resume-prelude'
-import { certifications, education, experiences, projects, site } from '@/lib/content'
+import { certifications, education, experiences, projects, recruiter, site } from '@/lib/content'
 
 const versions = {
   engineering: {
     title: site.title,
     route: '/resume',
-    pdf: '/Ansh-Raj-Resume.pdf',
-    summary: 'Computer Science graduate with internship experience in full-stack development and local AI integration. Built and deployed WhyKart, an e-commerce demo with an explainable recommendation feed and shopper controls.',
+    pdf: '/resume/download',
+    summary: site.intro,
     experience: experiences,
     projectList: projects,
-    skills: [
-      ['Languages', 'Python, Java, TypeScript, JavaScript, SQL'],
-      ['Software', 'React, Node.js, Flask, REST APIs, PostgreSQL, Redis Streams, Docker'],
-      ['Applied AI', 'Ollama, QLoRA, ML Kit Pose Detection, OpenCV, scikit-learn, TensorFlow'],
-      ['Testing and automation', 'API testing, Jira, n8n, Python automation'],
-    ],
+    skills: recruiter.skills,
   },
   businessAnalysis: {
     title: 'Business Analysis & Project Coordination',
@@ -97,7 +92,7 @@ export function ResumeView({ variant }: { variant: keyof typeof versions }) {
               <div className="resume-entry" key={project.slug}>
                 <h3><a href={`${site.url}/projects/${project.slug}`}>{project.title}</a></h3>
                 <p>
-                  {project.resumeSummary ?? project.summary}
+                  {project.summary}
                   {project.liveUrl && <> <a href={project.liveUrl}>Live demo</a></>}
                   {project.github && <> {project.liveUrl && '· '}<a href={project.github}>Source code</a></>}
                 </p>

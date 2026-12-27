@@ -3,6 +3,7 @@ import { ArrowUpRight, CalendarDays, Download, MapPin } from 'lucide-react'
 import { AmbientScene } from '@/components/ambient-scene'
 import { ContactDial } from '@/components/contact-dial'
 import { ContactForm } from '@/components/contact-form'
+import { DotBloom } from '@/components/dot-bloom'
 import { GithubRepos } from '@/components/github-repos'
 import { Header } from '@/components/header'
 import { HeroStarfield } from '@/components/hero-starfield'
@@ -57,9 +58,9 @@ export default function Home() {
               <LivePortrait />
             </Reveal>
             <Reveal className="hero-details">
-              <p className="hero-copy">I’m an early-career AI/ML engineer who ships full-stack apps and features powered by locally hosted language models.</p>
+              <p className="hero-copy">{site.intro}</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="/Ansh-Raj-Resume.pdf" download>Download CV (PDF) <Download size={16} aria-hidden="true" /></a>
+                <a className="button button-primary" href="/resume/download" download>Download CV (PDF) <Download size={16} aria-hidden="true" /></a>
                 <a className="button" href={site.bookingUrl.startsWith('https://') ? site.bookingUrl : '#contact'}>Book a 15-min call <CalendarDays size={16} aria-hidden="true" /></a>
               </div>
               <div className="hero-meta">
@@ -125,7 +126,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="skills" className="section border-t border-line" aria-labelledby="skills-title">
+        <section id="skills" className="section skills-stage border-t border-line" aria-labelledby="skills-title">
+          <DotBloom />
           <div className="container">
             <Reveal className="section-heading"><h2 id="skills-title" className="display">Explore by skill</h2></Reveal>
             <SkillKeypad />
@@ -234,6 +236,7 @@ export default function Home() {
         <div className="container footer-inner">
           <span>© {new Date().getFullYear()} {site.name}</span>
           <div className="footer-links">
+            <Link href="/hire">Hire me</Link>
             <Link href="/resume" prefetch={false}>Printable résumé</Link>
             <a href={site.github} target="_blank" rel="noreferrer">GitHub</a>
             <a href={site.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
