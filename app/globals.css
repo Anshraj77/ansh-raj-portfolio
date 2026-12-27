@@ -320,18 +320,12 @@ main section[id] { scroll-margin-top: 5.6rem; }
 @keyframes veil-drift { from { transform: translate3d(-3%, -2%, 0) scale(1.03); } to { transform: translate3d(3%, 2.5%, 0) scale(1.1); } }
 @keyframes lower-stars { to { transform: translate3d(-3.5rem, 2rem, 0); } }
 
-.site-cursor { display: none; position: fixed; z-index: 98; top: 0; left: 0; width: 0; height: 0; color: #152659; pointer-events: none; }
-.dark .site-cursor { color: #d9eaff; }
-.site-cursor span, .site-cursor i { position: absolute; top: 0; left: 0; border-radius: 50%; transform: translate(-50%, -50%); }
-.site-cursor span { width: 1.6rem; height: 1.6rem; border: 1px solid currentColor; box-shadow: 0 0 .5rem #6b9efa5e; transition: width .15s ease, height .15s ease, background .15s ease; }
-.site-cursor i { width: .31rem; height: .31rem; border-radius: .05rem; background: currentColor; transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 .35rem #4f96ff85; }
-.site-cursor[data-mode='action'] span { width: 2.1rem; height: 2.1rem; background: #8eaff233; }
-.site-cursor[data-pressed] span { width: 1.05rem; height: 1.05rem; }
+.site-cursor { display: none; position: fixed; z-index: 98; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
+.site-cursor span { position: absolute; top: 0; left: 0; width: 1.85rem; height: 1.85rem; border-radius: 50%; border: 1.25px solid color-mix(in srgb, var(--accent) 55%, transparent); background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%); transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 26%, transparent); transition: width .22s cubic-bezier(.22, 1, .36, 1), height .22s cubic-bezier(.22, 1, .36, 1), transform .16s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+.site-cursor[data-mode='action'] span { width: 2.75rem; height: 2.75rem; border-color: color-mix(in srgb, var(--accent) 82%, white); background: radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, transparent), transparent 72%); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 42%, transparent); }
+.site-cursor[data-pressed] span { transform: translate(-50%, -50%) scale(.76); border-color: var(--accent-strong); box-shadow: 0 0 32px color-mix(in srgb, var(--accent) 60%, transparent); }
 @media (any-pointer: fine) and (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   html[data-custom-cursor]:not([data-reduce-motion]) .site-cursor { display: block; }
-  html[data-custom-cursor]:not([data-reduce-motion]) :where(body, body *) { cursor: none !important; }
-  html[data-custom-cursor]:not([data-reduce-motion]) :where(dialog[open], dialog[open] *, [role='dialog'], [role='dialog'] *) { cursor: auto !important; }
-  html[data-custom-cursor]:not([data-reduce-motion]) :where(input, textarea, [contenteditable]:not([contenteditable='false'])) { cursor: text !important; }
   html:has(dialog[open]) .site-cursor { visibility: hidden; }
 }
 
@@ -455,10 +449,28 @@ main section[id] { scroll-margin-top: 5.6rem; }
 .parallax-card-slot[data-tilting='on'] .parallax-card-tilt { transition: transform .08s linear; }
 .parallax-card-flipper { position: relative; display: grid; height: 100%; transform-style: preserve-3d; transition: transform .68s cubic-bezier(.22, 1, .36, 1); }
 .parallax-card-tilt[data-flipped='true'] .parallax-card-flipper { transform: rotateY(180deg); }
-.parallax-card-face { grid-area: 1 / 1; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.parallax-card-tilt[data-flipped='true'] .parallax-card-front { pointer-events: none; }
-.parallax-card-tilt[data-flipped='false'] .parallax-card-back { pointer-events: none; }
-.parallax-card-back { transform: rotateY(180deg); background: radial-gradient(ellipse at 18% 12%, var(--accent-soft), var(--surface) 68%); }
+.parallax-card-face { grid-area: 1 / 1; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: opacity .22s ease; }
+.parallax-card-front { z-index: 2; }
+.parallax-card-back { z-index: 1; transform: rotateY(180deg); background: radial-gradient(ellipse at 18% 12%, var(--accent-soft), var(--surface) 68%); }
+.parallax-card-tilt[data-flipped='true'] .parallax-card-front { z-index: 1; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .16s .14s ease, visibility 0s .34s; }
+.parallax-card-tilt[data-flipped='false'] .parallax-card-back { z-index: 1; opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .16s .14s ease, visibility 0s .34s; }
+.parallax-card-tilt[data-flipped='true'] .parallax-card-back { z-index: 3; opacity: 1; pointer-events: auto; visibility: visible; }
+.parallax-card-tilt[data-flipped='false'] .parallax-card-front { z-index: 3; opacity: 1; pointer-events: auto; visibility: visible; }
+
+@media (max-width: 959px), (pointer: coarse) {
+  .parallax-card-slot { perspective: none; }
+  .parallax-card-tilt, .parallax-card-flipper { transform: none !important; transform-style: flat; display: block; height: auto; }
+  .parallax-card-face { grid-area: auto; height: auto; backface-visibility: visible; -webkit-backface-visibility: visible; }
+  .parallax-card-back { transform: none; }
+  .parallax-card-tilt[data-flipped='true'] .parallax-card-front { display: none; }
+  .parallax-card-tilt[data-flipped='false'] .parallax-card-back { display: none; }
+  .parallax-card-tilt[data-flipped='true'] .parallax-card-back,
+  .parallax-card-tilt[data-flipped='false'] .parallax-card-front { display: flex; animation: card-mobile-flip .28s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes card-mobile-flip {
+  from { opacity: 0; transform: scale(.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
 
 .project-card { position: relative; display: flex; flex-direction: column; height: 100%; border: 2.5px solid var(--shadow-ink); border-radius: 1.15rem; overflow: hidden; background: var(--surface); box-shadow: 0 7px 0 var(--shadow-ink); transition: border-color .25s, box-shadow .25s; }
 .parallax-card-slot:is(:hover, :focus-within) .project-card { border-color: var(--accent); box-shadow: 0 10px 0 var(--shadow-ink), 0 24px 48px -28px var(--accent); }
@@ -487,7 +499,7 @@ main section[id] { scroll-margin-top: 5.6rem; }
 .parallax-cover-bg img, .case-cover img { object-fit: cover; }
 .parallax-cover-hud { position: absolute; z-index: 5; inset: .75rem .75rem auto; display: flex; align-items: center; justify-content: space-between; gap: .5rem; pointer-events: none; transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 8px), 0); transition: transform .22s ease-out; }
 .parallax-serial { padding: .28rem .56rem; border: 1px solid #ffffff2b; border-radius: 999px; background: #090d1ad9; color: #dbe7ff; backdrop-filter: blur(8px); font: 600 .62rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.parallax-flip-btn { pointer-events: auto; display: inline-flex; align-items: center; gap: .32rem; min-height: 1.85rem; padding: .24rem .6rem; border: 1px solid color-mix(in srgb, var(--accent) 55%, #ffffff42); border-radius: 999px; background: #0b1020e3; color: #eef4ff; backdrop-filter: blur(8px); font: 600 .64rem var(--mono); letter-spacing: .04em; text-transform: uppercase; transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), border-color .18s, background .18s; }
+.parallax-flip-btn { pointer-events: auto; touch-action: manipulation; display: inline-flex; align-items: center; gap: .34rem; min-height: 2.1rem; padding: .28rem .72rem; border: 1px solid color-mix(in srgb, var(--accent) 55%, #ffffff42); border-radius: 999px; background: #0b1020e3; color: #eef4ff; backdrop-filter: blur(8px); font: 600 .64rem var(--mono); letter-spacing: .04em; text-transform: uppercase; transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), border-color .18s, background .18s; }
 .parallax-flip-btn:hover { transform: translateY(-1px) scale(1.04); border-color: var(--accent-strong); background: #141d38; }
 .parallax-depth-badge { z-index: 5; transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 8px), 0); transition: transform .22s ease-out; }
 .parallax-content-layer { position: relative; z-index: 5; transform: translate3d(calc(var(--px, 0) * 6px), calc(var(--py, 0) * 4px), 0); transition: transform .22s ease-out; }
