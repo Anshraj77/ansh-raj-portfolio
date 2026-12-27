@@ -140,9 +140,9 @@ export default function Home() {
         <section id="projects" className="section selected-work border-t border-line" aria-labelledby="projects-title">
           <div className="container">
             <div className="section-heading projects-heading-studio">
-              <span className="eyebrow">Scroll-Driven Orbital Showcase</span>
-              <h2 id="projects-title" className="display">Rotating Projects</h2>
-              <p>Scroll down to rotate the wheel and inspect each build in 3D holographic parallax — or click any node to jump directly.</p>
+              <span className="eyebrow">Selected Work</span>
+              <h2 id="projects-title" className="display">Projects</h2>
+              <p>Scroll through or select any project to watch its animated preview, inspect the architecture, or flip for specs.</p>
             </div>
             <ProjectGallery />
           </div>
