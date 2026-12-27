@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { projects } from '@/lib/content'
 import { useInteractionPreferences } from './interaction-preferences'
 import { ParallaxProjectCard } from './parallax-project-card'
+import { ProjectAnimatedVideo } from './project-animated-video'
 
 const filters = ['All', 'AI/LLM', 'Machine Learning', 'Full Stack', 'Process/Documentation']
 const galleryProjects = projects.map((project) => ({ ...project, caseUrl: `/projects/${project.slug}` }))
@@ -164,8 +165,11 @@ export function ProjectGallery() {
                         data-sound="dial"
                         onClick={() => jumpToProject(index)}
                       >
-                        <span className="orbital-node-index">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="orbital-node-title">{project.title}</span>
+                        <ProjectAnimatedVideo project={project} variant="thumb" noMotion={noMotion} />
+                        <span className="orbital-node-text">
+                          <span className="orbital-node-index">{String(index + 1).padStart(2, '0')}</span>
+                          <span className="orbital-node-title">{project.title}</span>
+                        </span>
                       </motion.button>
                     )
                   })}
@@ -186,6 +190,7 @@ export function ProjectGallery() {
                       data-sound="dial"
                       onClick={() => jumpToProject(index)}
                     >
+                      <ProjectAnimatedVideo project={project} variant="thumb" noMotion={noMotion} />
                       <span>{String(index + 1).padStart(2, '0')}</span>
                       <b>{project.title}</b>
                     </button>

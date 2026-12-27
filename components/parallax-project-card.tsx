@@ -1,11 +1,11 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight, Github, Layers, RotateCw } from 'lucide-react'
+import { ArrowUpRight, Film, Github, Layers, RotateCw } from 'lucide-react'
 import { useRef, useState, type PointerEvent } from 'react'
 import type { Project } from '@/lib/content'
+import { ProjectAnimatedVideo } from './project-animated-video'
 
 type GalleryProject = Project & { caseUrl: string }
 
@@ -84,14 +84,7 @@ export function ParallaxProjectCard({ project, index, featured, noMotion }: Para
             <div className="parallax-glare" aria-hidden="true" />
             <figure className="project-cover parallax-cover-stage">
               <div className="parallax-cover-bg">
-                <Image
-                  src={project.cover}
-                  alt={project.coverAlt}
-                  fill
-                  sizes={featured
-                    ? '(max-width: 760px) 94vw, (max-width: 1200px) 56vw, 660px'
-                    : '(max-width: 620px) 94vw, (max-width: 1200px) 48vw, 570px'}
-                />
+                <ProjectAnimatedVideo project={project} variant="card" noMotion={noMotion} />
               </div>
               <div className="parallax-cover-hud">
                 <span className="parallax-serial">#{serial} {featured ? '· FEATURED' : ''}</span>
@@ -126,7 +119,9 @@ export function ParallaxProjectCard({ project, index, featured, noMotion }: Para
                 <Link className="card-link" href={project.caseUrl} tabIndex={flipped ? -1 : 0} aria-label={`Read the ${project.title} case study`}>
                   Case study <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>
-                {project.media && <Link className="card-link" href={`${project.caseUrl}#project-media`} tabIndex={flipped ? -1 : 0}>View media</Link>}
+                <Link className="card-link" href={`${project.caseUrl}#project-media`} tabIndex={flipped ? -1 : 0} aria-label={`Watch interactive ${project.title} video reel`}>
+                  <Film size={14} aria-hidden="true" /> Video reel
+                </Link>
                 {project.github && (
                   <a className="card-link" href={project.github} target="_blank" rel="noreferrer" tabIndex={flipped ? -1 : 0} aria-label={`View ${project.title} on GitHub`}>
                     <Github size={16} aria-hidden="true" /> GitHub

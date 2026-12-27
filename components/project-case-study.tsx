@@ -1,8 +1,8 @@
-﻿import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Film } from 'lucide-react'
 import { Header } from '@/components/header'
 import { LungStudyResults } from '@/components/lung-study-results'
+import { ProjectAnimatedVideo } from '@/components/project-animated-video'
 import { ProjectArchitecture } from '@/components/project-architecture'
 import { ProjectVideo } from '@/components/project-media'
 import { site, type Project } from '@/lib/content'
@@ -12,7 +12,7 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
   const links = [
     { label: 'Live demo', url: project.liveUrl },
     { label: 'GitHub', url: project.github },
-    { label: 'Video or recording', url: project.media?.src },
+    { label: 'Animated video reel', url: `#project-media`, internal: true },
   ]
 
   return (
@@ -31,9 +31,9 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
               </div>
               <figure>
                 <div className="case-cover">
-                  <Image src={project.cover} alt={project.coverAlt} fill priority sizes="(max-width: 760px) 94vw, (max-width: 1240px) 47vw, 550px" />
+                  <ProjectAnimatedVideo project={project} variant="hero" />
                 </div>
-                <figcaption className="case-caption">{project.coverLabel}</figcaption>
+                <figcaption className="case-caption">{project.coverLabel} · Interactive live motion reel</figcaption>
               </figure>
             </div>
           </div>
@@ -54,17 +54,18 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
                 </table>
               </div>
             )}
-            <h2 id="project-media" className="scroll-mt-24">Project media</h2>
-            {project.media ? (
-              <>
+            <h2 id="project-media" className="scroll-mt-24">Animated workflow video</h2>
+            <ProjectAnimatedVideo project={project} variant="player" />
+            {project.media && (
+              <div className="mt-4">
                 {project.media.description && <p>{project.media.description}</p>}
                 {project.media.type === 'video' ? (
                   <ProjectVideo src={project.media.src} label={project.media.label} poster={project.cover} />
                 ) : (
                   <a className="button mt-3" href={project.media.src} target="_blank" rel="noreferrer">{project.media.label} <ArrowUpRight size={16} aria-hidden="true" /></a>
                 )}
-              </>
-            ) : <p>{`{{TODO: ${project.title} screenshot or recording}}`}</p>}
+              </div>
+            )}
             <h2>Challenges and what I learned</h2><p>{project.learned}</p>
             <h2>What I’d do next</h2><p>{project.nextStep ?? `{{TODO: ${project.title} next engineering milestone}}`}</p>
           </div>
@@ -74,9 +75,15 @@ export function ProjectCaseStudy({ project }: { project: Project }) {
             <div className="tags">{project.tech.map((item) => <span className="tag" key={item}>{item}</span>)}</div>
             <h2 className="mt-5">Links</h2>
             <ul className="space-y-2">
-              {links.map(({ label, url }) => (
+              {links.map(({ label, url, internal }) => (
                 <li key={label}>
-                  {url ? <a className="card-link" href={url} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={14} aria-hidden="true" /></a> : (
+                  {url ? (
+                    internal ? (
+                      <a className="card-link" href={url}><Film size={14} aria-hidden="true" /> {label}</a>
+                    ) : (
+                      <a className="card-link" href={url} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={14} aria-hidden="true" /></a>
+                    )
+                  ) : (
                     <span className="text-sm text-muted">{`{{TODO: ${project.title} ${label.toLowerCase()} link}}`}</span>
                   )}
                 </li>
