@@ -61,7 +61,7 @@ export function Header() {
           <CommandMenu />
           <ThemeToggle />
           <InteractionControls />
-          <Link className="button" href="/#contact" aria-current={section === 'contact' ? 'location' : undefined}>Contact <span aria-hidden="true">↗</span></Link>
+          <Link className="button" href="/#contact" aria-current={section === 'contact' ? 'location' : undefined}>Hire Me <span aria-hidden="true">↗</span></Link>
           <button className="icon-button mobile-menu" type="button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>{open ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </nav>

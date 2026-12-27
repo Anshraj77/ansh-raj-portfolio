@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { ArrowUpRight, CalendarDays, Download, MapPin } from 'lucide-react'
+import { ArrowUpRight, Briefcase, CalendarDays, Download, MapPin } from 'lucide-react'
 import { AmbientScene } from '@/components/ambient-scene'
 import { ContactDial } from '@/components/contact-dial'
 import { ContactForm } from '@/components/contact-form'
 import { DotBloom } from '@/components/dot-bloom'
+import { ElementSwitcher } from '@/components/element-switcher'
 import { GithubRepos } from '@/components/github-repos'
 import { Header } from '@/components/header'
 import { HeroStarfield } from '@/components/hero-starfield'
@@ -61,13 +62,15 @@ export default function Home() {
             <Reveal className="hero-details">
               <p className="hero-copy">{site.intro}</p>
               <div className="hero-actions">
-                <a className="button button-primary" href="/resume/download" download>Download CV (PDF) <Download size={16} aria-hidden="true" /></a>
+                <a className="button button-primary" href="#contact">Hire / Work Together <Briefcase size={16} aria-hidden="true" /></a>
+                <a className="button" href="/resume/download" download>Download CV (PDF) <Download size={16} aria-hidden="true" /></a>
                 <a className="button" href={site.bookingUrl.startsWith('https://') ? site.bookingUrl : '#contact'}>Book a 15-min call <CalendarDays size={16} aria-hidden="true" /></a>
               </div>
               <div className="hero-meta">
-                <span className="availability"><span aria-hidden="true" /> Open to opportunities</span>
+                <span className="availability"><span aria-hidden="true" /> Open to AI/ML roles &amp; client builds</span>
                 <span><MapPin size={13} aria-hidden="true" /> {site.location}</span>
               </div>
+              <ElementSwitcher />
             </Reveal>
           </div>
         </section>
@@ -231,9 +234,9 @@ export default function Home() {
           <div className="container">
             <Reveal className="contact-panel">
               <div>
+                <span className="readiness-badge"><span aria-hidden="true" /> Available for hire &amp; consulting</span>
                 <h2 id="contact-title" className="display">Let’s talk.</h2>
-                <p>I’m open to AI/ML engineering and software engineering roles.</p>
-                <p>I can also discuss business analysis and project coordination work.</p>
+                <p>Looking for an AI/ML engineer or full-stack builder for your team or next product launch? Send an inquiry or copy my direct contact below.</p>
                 <ContactDial />
               </div>
               <div className="contact-compose">

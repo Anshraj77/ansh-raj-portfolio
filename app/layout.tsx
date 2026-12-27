@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { CustomCursor } from '@/components/custom-cursor'
+import { GlassField } from '@/components/glass-field'
 import { InteractionPreferences } from '@/components/interaction-preferences'
 import { PortfolioChat } from '@/components/portfolio-chat'
 import { SakugaVfx } from '@/components/sakuga-vfx'
@@ -35,8 +36,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: "try { document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light'); document.documentElement.toggleAttribute('data-reduce-motion', localStorage.getItem('portfolio-reduce-motion') === 'true'); } catch {}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try { document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light'); document.documentElement.toggleAttribute('data-reduce-motion', localStorage.getItem('portfolio-reduce-motion') === 'true'); var el = localStorage.getItem('portfolio-element'); if (el === 'arcane' || el === 'thunder' || el === 'solar') document.documentElement.dataset.element = el; } catch {}" }} />
         <InteractionPreferences>
+          <GlassField />
           <PortfolioChat modelConfigured={Boolean(process.env.OPENAI_API_KEY?.trim())}>{children}</PortfolioChat>
           <SakugaVfx />
           <CustomCursor />

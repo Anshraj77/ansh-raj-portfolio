@@ -4,6 +4,7 @@ import { useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { ArrowUpRight, Github, Linkedin, Mail, Phone } from 'lucide-react'
 import { site } from '@/lib/content'
 import { CopyEmailButton } from './contact-form'
+import { ThunderCopy } from './thunder-copy'
 
 const methods = [
   { label: 'Phone', detail: site.phone, action: 'Call Ansh', href: `tel:${site.phone.replace(/[^+\d]/g, '')}`, icon: Phone },
@@ -59,6 +60,10 @@ export function ContactDial() {
           </a>
           {method.label === 'Email' && <CopyEmailButton />}
         </div>
+      </div>
+      <div className="thunder-copy-stack">
+        <ThunderCopy label="Direct Email" value={site.email} />
+        <ThunderCopy label="Phone / WhatsApp" value={site.phone} />
       </div>
     </div>
   )
