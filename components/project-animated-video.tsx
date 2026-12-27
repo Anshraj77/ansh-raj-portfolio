@@ -45,6 +45,8 @@ uniform float u_refraction;
 uniform float u_beamStrength;
 uniform float u_hasSecondary;
 uniform float u_scrollImpulse;
+uniform float u_punchZoom;
+uniform vec2 u_punchPan;
 uniform vec3 u_accent;
 uniform vec3 u_accentAlt;
 
@@ -90,9 +92,9 @@ void main() {
   float mixB = smoothstep(0.38, 0.52, shiftedP) * (1.0 - smoothstep(0.86, 0.98, shiftedP));
 
   vec3 colA = sampleShot(u_texA, u_resolution, u_imageSizeA, u_pointer, angle, 0.0, vec2(0.0), u_refraction);
-  // If single image, Shot B executes a subtle macro detail punch-in on a different focal center
-  float punchZoom = mix(0.16, 0.02, u_hasSecondary);
-  vec2 punchPan = mix(vec2(-0.022, 0.014), vec2(-0.012, -0.008), u_hasSecondary);
+  // If single image, Shot B executes a targeted macro zoom punch-in onto the primary subject
+  float punchZoom = mix(u_punchZoom, 0.02, u_hasSecondary);
+  vec2 punchPan = mix(u_punchPan, vec2(-0.012, -0.008), u_hasSecondary);
   vec3 colB = sampleShot(u_texB, u_resolution, u_imageSizeB, u_pointer, angle + 1.57, punchZoom, punchPan, u_refraction);
 
   vec3 col = mix(colA, colB, mixB);
@@ -192,6 +194,8 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
   const flowSteps = project.flow.length > 0 ? project.flow : ['Intake', 'Process', 'Validate', 'Deliver']
   const activeStage = Math.min(flowSteps.length - 1, Math.floor(uiProgress * flowSteps.length))
   const stageCaption = config.stageCaptions[activeStage] ?? config.subtitle
+  const isHelmetAnpr = project.slug === 'helmet-detection'
+  const anprPhase = uiProgress >= 0.42 && uiProgress <= 0.94 ? 'plate' : 'rider'
 
   useEffect(() => {
     setPlaying(!noMotion)
@@ -246,6 +250,8 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
       u_beamStrength: gl.getUniformLocation(prog, 'u_beamStrength'),
       u_hasSecondary: gl.getUniformLocation(prog, 'u_hasSecondary'),
       u_scrollImpulse: gl.getUniformLocation(prog, 'u_scrollImpulse'),
+      u_punchZoom: gl.getUniformLocation(prog, 'u_punchZoom'),
+      u_punchPan: gl.getUniformLocation(prog, 'u_punchPan'),
       u_accent: gl.getUniformLocation(prog, 'u_accent'),
       u_accentAlt: gl.getUniformLocation(prog, 'u_accentAlt'),
     }
@@ -296,6 +302,8 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
       gl.uniform1f(uniforms.u_beamStrength, config.beamStrength)
       gl.uniform1f(uniforms.u_hasSecondary, loadedB && hasSecondary ? 1.0 : 0.0)
       gl.uniform1f(uniforms.u_scrollImpulse, scrollImpulseRef.current)
+      gl.uniform1f(uniforms.u_punchZoom, config.punchZoom ?? 0.16)
+      gl.uniform2f(uniforms.u_punchPan, config.punchPan?.[0] ?? -0.022, config.punchPan?.[1] ?? 0.014)
       gl.uniform3fv(uniforms.u_accent, config.accentRgb)
       gl.uniform3fv(uniforms.u_accentAlt, config.accentAltRgb)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
@@ -438,6 +446,13 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
           aria-label={`${project.title} realistic multi-scene cinema video preview`}
         />
         <div className="reel-film-vignette" aria-hidden="true" />
+        {isHelmetAnpr && (
+          <div className="reel-anpr-overlay" data-phase={anprPhase} aria-hidden="true">
+            <span className="reel-anpr-tag">
+              {anprPhase === 'plate' ? 'ANPR · NUMBER PLATE DETECTED · LOCKED' : 'YOLOv8 · UNHELMETED RIDER FLAGGED'}
+            </span>
+          </div>
+        )}
         {variant === 'hero' && (
           <>
             <div className="reel-hero-badge" aria-hidden="true">
@@ -486,6 +501,13 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
           aria-label={`${project.title} interactive cinema motion video`}
         />
         <div className="reel-film-vignette" aria-hidden="true" />
+        {isHelmetAnpr && (
+          <div className="reel-anpr-overlay" data-phase={anprPhase} aria-hidden="true">
+            <span className="reel-anpr-tag">
+              {anprPhase === 'plate' ? 'ANPR · NUMBER PLATE DETECTED · LOCKED' : 'YOLOv8 · UNHELMETED RIDER FLAGGED'}
+            </span>
+          </div>
+        )}
         <div className="reel-player-caption" aria-live="off">
           <span className="reel-rec-dot" aria-hidden="true" />
           <span className="reel-caption-code">{config.code} · {String(activeStage + 1).padStart(2, '0')}</span>

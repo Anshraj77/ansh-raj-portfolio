@@ -50,22 +50,25 @@ export type Project = ProjectPreview & {
 
 export const helmetDetection: Project = {
   slug: 'helmet-detection',
-  title: 'Motorcycle Helmet Detection',
-  eyebrow: 'Road safety · Computer vision',
-  summary: 'A YOLOv8 project that detects motorcyclists without helmets on public roads.',
+  title: 'Motorcycle Helmet & Plate Detection',
+  eyebrow: 'Road safety · YOLOv8 + ANPR',
+  summary: 'A computer vision pipeline that detects motorcyclists without helmets on public roads and extracts their license number plate for direct rider lookup.',
   cover: '/motorcycle-helmet-detection-cover.webp',
-  coverAlt: 'Detection box around the bare head of a motorcycle rider, with a helmeted rider in the next lane',
-  coverLabel: 'Road safety illustration',
+  coverAlt: 'Detection box around the bare head of a motorcycle rider and front number plate zone, with a helmeted rider in the next lane',
+  coverLabel: 'Traffic camera & ANPR',
   tags: ['Machine Learning'],
-  tech: ['YOLOv8'],
-  problem: 'Identify motorcyclists without helmets in public-road imagery.',
+  tech: ['YOLOv8', 'OpenCV', 'License Plate Detection (ANPR)'],
+  problem: 'Identify motorcyclists riding without helmets in public-road traffic imagery and automatically localize the vehicle number plate to trace the rider directly.',
   role: '{{TODO: Motorcycle Helmet Detection scope and training setup}}',
-  approach: ['Apply YOLOv8 object detection to look for riders without helmets.', '{{TODO: Motorcycle Helmet Detection dataset, labels and split}}'],
+  approach: [
+    'Run YOLOv8 object detection to distinguish unhelmeted riders from helmeted riders across traffic camera frames.',
+    'Crop the flagged violation motorcycle region and localize the vehicle number plate for direct driver identification and citation lookup.',
+  ],
   outcome: '{{TODO: Motorcycle Helmet Detection precision, recall and mAP on a labelled test set}}',
   metrics: [{ label: 'Held-out test set', value: '{{TODO: Motorcycle Helmet Detection test set size and evaluation results}}' }],
   learned: '{{TODO: Motorcycle Helmet Detection representative model errors and what you changed}}',
-  nextStep: 'Evaluate errors separately for low-light scenes, distant riders and partially obscured heads.',
-  flow: ['Road imagery', 'YOLOv8 detector', 'Helmetless rider detections'],
+  nextStep: 'Evaluate errors separately for low-light scenes, distant riders and partially obscured heads or plates.',
+  flow: ['Road camera feed', 'Detect helmetless rider', 'Localize number plate', 'Flag citation record'],
 }
 
 export const projects: Project[] = [

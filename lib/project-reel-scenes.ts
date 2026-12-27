@@ -11,6 +11,8 @@ export type ReelConfig = {
   camera: ReelCameraStyle
   refraction: number
   beamStrength: number
+  punchZoom?: number
+  punchPan?: [number, number]
   stageCaptions: [string, string, string, string]
 }
 
@@ -121,20 +123,22 @@ export const projectReelConfigs: Record<string, ReelConfig> = {
     ],
   },
   'helmet-detection': {
-    imageSrc: '/reels/helmet-detection.jpg',
+    imageSrc: '/motorcycle-helmet-detection-cover.webp',
     accent: '#f43f5e',
     accentRgb: [0.957, 0.247, 0.369],
     accentAltRgb: [0.984, 0.749, 0.141],
     code: 'HELM-07',
-    subtitle: 'NIGHT URBAN VISION · YOLOV8 SAFETY OPTICS',
+    subtitle: 'YOLOV8 VIOLATION + ANPR NUMBER PLATE DETECTION',
     camera: 'street-chase',
-    refraction: 0.015,
-    beamStrength: 0.44,
+    refraction: 0.011,
+    beamStrength: 0.34,
+    punchZoom: 0.56,
+    punchPan: [-0.15, -0.05],
     stageCaptions: [
-      'Night-street asphalt & bokeh frame ingest',
-      'YOLOv8 rider head localization pass',
-      'Helmeted vs unhelmeted confidence classification',
-      'Low-light & occlusion safety alert flagging',
+      'Road camera captures compliant & unhelmeted riders',
+      'YOLOv8 locks violation alert onto unhelmeted driver',
+      'Macro zoom isolates motorcycle front number plate',
+      'Driver violation linked to plate ID for direct trace',
     ],
   },
 }
