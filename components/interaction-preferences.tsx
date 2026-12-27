@@ -42,11 +42,11 @@ export function InteractionPreferences({ children }: { children: ReactNode }) {
       const time = context.currentTime
       const tone = context.createOscillator()
       const volume = context.createGain()
-      const start = effect === 'key' ? 460 : effect === 'dial' ? 760 : 640
-      const duration = effect === 'dial' ? .095 : .065
+      const start = effect === 'key' ? 460 : effect === 'dial' ? 760 : effect === 'flip' ? 520 : 640
+      const duration = effect === 'dial' ? .095 : effect === 'flip' ? .11 : .065
       tone.type = effect ? 'triangle' : 'sine'
       tone.frequency.setValueAtTime(start, time)
-      tone.frequency.exponentialRampToValueAtTime(start * .55, time + duration)
+      tone.frequency.exponentialRampToValueAtTime(effect === 'flip' ? start * 1.45 : start * .55, time + duration)
       volume.gain.setValueAtTime(0.065, time)
       volume.gain.exponentialRampToValueAtTime(0.001, time + duration)
       tone.connect(volume).connect(context.destination)
