@@ -320,12 +320,32 @@ main section[id] { scroll-margin-top: 5.6rem; }
 @keyframes veil-drift { from { transform: translate3d(-3%, -2%, 0) scale(1.03); } to { transform: translate3d(3%, 2.5%, 0) scale(1.1); } }
 @keyframes lower-stars { to { transform: translate3d(-3.5rem, 2rem, 0); } }
 
-.site-cursor { display: none; position: fixed; z-index: 98; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
-.site-cursor span { position: absolute; top: 0; left: 0; width: 1.85rem; height: 1.85rem; border-radius: 50%; border: 1.25px solid color-mix(in srgb, var(--accent) 55%, transparent); background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%); transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 26%, transparent); transition: width .22s cubic-bezier(.22, 1, .36, 1), height .22s cubic-bezier(.22, 1, .36, 1), transform .16s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
-.site-cursor[data-mode='action'] span { width: 2.75rem; height: 2.75rem; border-color: color-mix(in srgb, var(--accent) 82%, white); background: radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, transparent), transparent 72%); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 42%, transparent); }
-.site-cursor[data-pressed] span { transform: translate(-50%, -50%) scale(.76); border-color: var(--accent-strong); box-shadow: 0 0 32px color-mix(in srgb, var(--accent) 60%, transparent); }
+.site-cursor { display: none; position: fixed; z-index: 98; top: 0; left: 0; width: 0; height: 0; pointer-events: none; transform-origin: 4px 4px; }
+.skeleton-hand-svg { display: block; overflow: visible; transform: translate(-4px, -3.5px); filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 42%, transparent)); transition: transform .16s cubic-bezier(.34, 1.56, .64, 1), filter .18s ease; }
+.skel-tip-glow { fill: var(--accent); opacity: .75; transition: r .18s ease, opacity .18s ease; }
+.skel-bone { stroke: #18181b; stroke-width: 2.35; stroke-linecap: round; stroke-linejoin: round; }
+.skel-bone-muted { stroke: #52525b; stroke-width: 2.05; stroke-linecap: round; stroke-linejoin: round; }
+.dark .skel-bone { stroke: #f8fafc; }
+.dark .skel-bone-muted { stroke: #cbd5e1; }
+.skel-joint { fill: var(--accent); stroke: var(--paper); stroke-width: .7; }
+.skel-wrist { fill: #27272a; stroke: var(--paper); stroke-width: .85; }
+.dark .skel-wrist { fill: #e2e8f0; stroke: #0f172a; }
+.skeleton-pulse-ring { position: absolute; left: 0; top: 0; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 1.4px solid var(--accent); transform: translate(-50%, -50%) scale(.4); opacity: 0; transition: transform .24s ease-out, opacity .22s ease; }
+.skel-index { transform-origin: 15px 20px; animation: skel-idle-tap 2.4s ease-in-out infinite; }
+.skel-fingers { transform-origin: 19px 22px; animation: skel-idle-curl 2.4s ease-in-out infinite; }
+@keyframes skel-idle-tap { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg); } }
+@keyframes skel-idle-curl { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.9px); } }
+.site-cursor[data-mode='action'] .skeleton-hand-svg { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 14px var(--accent)); transform: translate(-4px, -3.5px) scale(1.1); }
+.site-cursor[data-mode='action'] .skel-index { animation: skel-hover-beckon .65s ease-in-out infinite alternate; }
+@keyframes skel-hover-beckon { from { transform: rotate(-2deg); } to { transform: rotate(6deg); } }
+.site-cursor[data-pressed] .skeleton-hand-svg { transform: translate(-4px, -3.5px) scale(.9) rotate(-9deg); }
+.site-cursor[data-pressed] .skel-index { transform: rotate(10deg); animation: none; }
+.site-cursor[data-pressed] .skeleton-pulse-ring { opacity: .9; transform: translate(-50%, -50%) scale(1.65); }
 @media (any-pointer: fine) and (any-hover: hover) and (prefers-reduced-motion: no-preference) {
   html[data-custom-cursor]:not([data-reduce-motion]) .site-cursor { display: block; }
+  html[data-custom-cursor]:not([data-reduce-motion]) :where(body, body *) { cursor: none !important; }
+  html[data-custom-cursor]:not([data-reduce-motion]) :where(dialog[open], dialog[open] *, [role='dialog'], [role='dialog'] *) { cursor: auto !important; }
+  html[data-custom-cursor]:not([data-reduce-motion]) :where(input, textarea, [contenteditable]:not([contenteditable='false'])) { cursor: text !important; }
   html:has(dialog[open]) .site-cursor { visibility: hidden; }
 }
 
