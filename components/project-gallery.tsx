@@ -39,7 +39,7 @@ export function ProjectGallery() {
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
-    offset: ['start start', 'end end'],
+    offset: ['start 88px', 'end end'],
   })
 
   useEffect(() => {
@@ -78,16 +78,16 @@ export function ProjectGallery() {
 
     if (isDesktopScroll && trackRef.current && visible.length > 1) {
       const rect = trackRef.current.getBoundingClientRect()
-      const trackTop = window.scrollY + rect.top
-      const scrollable = Math.max(1, trackRef.current.offsetHeight - window.innerHeight)
+      const trackTop = window.scrollY + rect.top - 88
+      const scrollable = Math.max(1, trackRef.current.offsetHeight - window.innerHeight + 88)
       const targetY = trackTop + (clamped / (visible.length - 1)) * scrollable
-      window.scrollTo({ top: targetY, behavior: 'smooth' })
+      window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' })
     }
   }
 
   const stepDeg = 360 / Math.max(1, visible.length)
   const wheelAngle = safeIndex * stepDeg
-  const trackHeight = isDesktopScroll && visible.length > 1 ? `${Math.max(220, visible.length * 52)}vh` : undefined
+  const trackHeight = isDesktopScroll && visible.length > 1 ? `${Math.max(210, visible.length * 45)}vh` : undefined
 
   return (
     <LayoutGroup id="project-gallery">
@@ -166,7 +166,7 @@ export function ProjectGallery() {
                   {visible.map((project, index) => {
                     const angleRad = (index * stepDeg * Math.PI) / 180
                     // Place 0 deg at 3 o'clock (facing the active showcase card on the right)
-                    const radiusPct = 42
+                    const radiusPct = 37
                     const left = 50 + Math.cos(angleRad) * radiusPct
                     const top = 50 + Math.sin(angleRad) * radiusPct
                     const isActive = index === safeIndex
