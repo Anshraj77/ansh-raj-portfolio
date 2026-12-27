@@ -13,6 +13,7 @@ interface ProjectAnimatedVideoProps {
   project: Project
   variant: ReelVariant
   noMotion?: boolean
+  scrollImpulse?: number
   className?: string
 }
 
@@ -32,14 +33,18 @@ precision highp float;
 in vec2 v_uv;
 out vec4 outColor;
 
-uniform sampler2D u_tex;
+uniform sampler2D u_texA;
+uniform sampler2D u_texB;
 uniform vec2 u_resolution;
-uniform vec2 u_imageSize;
+uniform vec2 u_imageSizeA;
+uniform vec2 u_imageSizeB;
 uniform vec2 u_pointer;
 uniform float u_progress;
 uniform float u_time;
 uniform float u_refraction;
 uniform float u_beamStrength;
+uniform float u_hasSecondary;
+uniform float u_scrollImpulse;
 uniform vec3 u_accent;
 uniform vec3 u_accentAlt;
 
@@ -56,51 +61,61 @@ float hash12(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 
-void main() {
-  float angle = u_progress * 6.28318530718;
-
-  // Periodic multi-harmonic cinema dolly & orbital sway (zero loop seam)
-  float dolly = 1.085 + 0.065 * (0.5 - 0.5 * cos(angle)) + 0.015 * sin(angle * 2.0);
-  vec2 sway = vec2(sin(angle) * 0.024, cos(angle) * 0.014) + u_pointer * 0.018;
-
-  vec2 baseUv = coverUv(v_uv, u_resolution, u_imageSize);
+vec3 sampleShot(sampler2D tex, vec2 res, vec2 imgSize, vec2 pointer, float angle, float zoomBias, vec2 panBias, float refraction) {
+  float dolly = 1.08 + zoomBias + 0.06 * (0.5 - 0.5 * cos(angle)) + 0.015 * sin(angle * 2.0);
+  vec2 sway = vec2(sin(angle) * 0.022, cos(angle) * 0.013) + panBias + pointer * 0.018;
+  vec2 baseUv = coverUv(v_uv, res, imgSize);
   vec2 camUv = (baseUv - 0.5) / dolly + 0.5 + sway;
 
-  // First texture tap estimates luminance depth relief
-  vec3 baseTap = texture(u_tex, clamp(camUv, 0.004, 0.996)).rgb;
-  float luma = dot(baseTap, vec3(0.299, 0.587, 0.114));
+  vec3 tap0 = texture(tex, clamp(camUv, 0.004, 0.996)).rgb;
+  float luma = dot(tap0, vec3(0.299, 0.587, 0.114));
 
-  // Depth-weighted parallax offset + subtle optical liquid ripple on highlights
   vec2 rippleDir = vec2(sin(angle * 2.0 + baseUv.y * 5.0), cos(angle + baseUv.x * 4.0));
-  vec2 depthOffset = (sway * 0.45 + rippleDir * 0.004) * (luma * u_refraction * 40.0);
+  vec2 depthOffset = (sway * 0.42 + rippleDir * 0.0038) * (luma * refraction * 38.0);
   vec2 finalUv = clamp(camUv + depthOffset, 0.004, 0.996);
 
-  // Subtle anamorphic chromatic dispersion at outer frame corners
-  float edge = smoothstep(0.18, 0.78, length(v_uv - 0.5));
-  float chromaShift = edge * 0.0022;
-  float r = texture(u_tex, clamp(finalUv + vec2(chromaShift, 0.0), 0.004, 0.996)).r;
-  float g = texture(u_tex, finalUv).g;
-  float b = texture(u_tex, clamp(finalUv - vec2(chromaShift, 0.0), 0.004, 0.996)).b;
-  vec3 col = vec3(r, g, b);
+  float edge = smoothstep(0.18, 0.8, length(v_uv - 0.5));
+  float shift = edge * 0.002;
+  float r = texture(tex, clamp(finalUv + vec2(shift, 0.0), 0.004, 0.996)).r;
+  float g = texture(tex, finalUv).g;
+  float b = texture(tex, clamp(finalUv - vec2(shift, 0.0), 0.004, 0.996)).b;
+  return vec3(r, g, b);
+}
 
-  // Travelling volumetric key-light / caustic sweep across metallic & crystal edges
+void main() {
+  float shiftedP = fract(u_progress + u_scrollImpulse * 0.18);
+  float angle = shiftedP * 6.28318530718;
+
+  // Seamless periodic cross-dissolve between Scene A (0.0..0.46) and Scene B (0.50..0.94)
+  float mixB = smoothstep(0.38, 0.52, shiftedP) * (1.0 - smoothstep(0.86, 0.98, shiftedP));
+
+  vec3 colA = sampleShot(u_texA, u_resolution, u_imageSizeA, u_pointer, angle, 0.0, vec2(0.0), u_refraction);
+  // If single image, Shot B executes a subtle macro detail punch-in on a different focal center
+  float punchZoom = mix(0.16, 0.02, u_hasSecondary);
+  vec2 punchPan = mix(vec2(-0.022, 0.014), vec2(-0.012, -0.008), u_hasSecondary);
+  vec3 colB = sampleShot(u_texB, u_resolution, u_imageSizeB, u_pointer, angle + 1.57, punchZoom, punchPan, u_refraction);
+
+  vec3 col = mix(colA, colB, mixB);
+  float luma = dot(col, vec3(0.299, 0.587, 0.114));
+
+  // Travelling volumetric key-light / caustic sweep across bright specular surfaces
   float diag = (v_uv.x * 1.15 - v_uv.y * 0.55);
-  float sweepPhase = fract(u_progress * 1.0 - diag * 0.65);
+  float sweepPhase = fract(shiftedP * 1.0 - diag * 0.65);
   float sweepBand = smoothstep(0.24, 0.5, sweepPhase) * (1.0 - smoothstep(0.5, 0.76, sweepPhase));
   float specMask = pow(clamp(luma * 1.2, 0.0, 1.0), 1.45);
   vec3 tintBeam = mix(u_accent, u_accentAlt, 0.5 + 0.5 * sin(angle + v_uv.x * 3.0));
-  col += tintBeam * sweepBand * (0.14 + specMask * 0.86) * u_beamStrength;
+  col += tintBeam * sweepBand * (0.12 + specMask * 0.88) * u_beamStrength;
 
-  // Ambient studio rim-light breathing
+  // Ambient studio rim breathing
   float rim = smoothstep(0.85, 0.15, length(v_uv - vec2(0.5 + sin(angle) * 0.2, 0.45 + cos(angle) * 0.15)));
-  col += tintBeam * rim * 0.045;
+  col += tintBeam * rim * 0.04;
 
-  // Organic 35mm cinema grain (keeps texture alive every frame)
-  float grain = (hash12(gl_FragCoord.xy + fract(u_time * 37.0) * 197.0) - 0.5) * 0.026;
+  // Organic 35mm cinema grain
+  float grain = (hash12(gl_FragCoord.xy + fract(u_time * 37.0) * 197.0) - 0.5) * 0.024;
   col += grain;
 
-  // Soft optical edge vignette
-  float vignette = 1.0 - smoothstep(0.45, 0.95, length(v_uv - 0.5)) * 0.28;
+  // Soft cinema vignette
+  float vignette = 1.0 - smoothstep(0.45, 0.96, length(v_uv - 0.5)) * 0.27;
   col *= vignette;
 
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -136,18 +151,32 @@ function createProgram(gl: WebGL2RenderingContext) {
   return prog
 }
 
+function initTexture(gl: WebGL2RenderingContext) {
+  const tex = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, tex)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([14, 16, 26, 255]))
+  return tex
+}
+
 function formatTimecode(progress: number) {
   const sec = Math.min(LOOP_SECONDS, Math.floor(progress * LOOP_SECONDS))
   return `00:${String(sec).padStart(2, '0')} / 00:${LOOP_SECONDS}`
 }
 
-export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion, className }: ProjectAnimatedVideoProps) {
+export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion, scrollImpulse = 0, className }: ProjectAnimatedVideoProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const progressRef = useRef(0.14)
   const pointerRef = useRef<[number, number]>([0, 0])
+  const scrollImpulseRef = useRef(scrollImpulse)
   const lastUiSyncRef = useRef(0)
   const drawFrameRef = useRef<((progress: number) => void) | null>(null)
+
+  scrollImpulseRef.current = scrollImpulse
 
   const systemReduce = useReducedMotion()
   const { reduceMotion } = useInteractionPreferences()
@@ -179,7 +208,6 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
     return () => observer.disconnect()
   }, [])
 
-  // For compact thumbnail icons inside orbital nodes, use hardware-accelerated Ken Burns photorealistic texture
   useEffect(() => {
     if (variant === 'thumb') return
     const canvas = canvasRef.current
@@ -202,30 +230,33 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
     gl.enableVertexAttribArray(aPos)
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0)
 
-    const tex = gl.createTexture()
-    gl.bindTexture(gl.TEXTURE_2D, tex)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([14, 16, 26, 255]))
+    const texA = initTexture(gl)
+    const texB = initTexture(gl)
 
     const uniforms = {
-      u_tex: gl.getUniformLocation(prog, 'u_tex'),
+      u_texA: gl.getUniformLocation(prog, 'u_texA'),
+      u_texB: gl.getUniformLocation(prog, 'u_texB'),
       u_resolution: gl.getUniformLocation(prog, 'u_resolution'),
-      u_imageSize: gl.getUniformLocation(prog, 'u_imageSize'),
+      u_imageSizeA: gl.getUniformLocation(prog, 'u_imageSizeA'),
+      u_imageSizeB: gl.getUniformLocation(prog, 'u_imageSizeB'),
       u_pointer: gl.getUniformLocation(prog, 'u_pointer'),
       u_progress: gl.getUniformLocation(prog, 'u_progress'),
       u_time: gl.getUniformLocation(prog, 'u_time'),
       u_refraction: gl.getUniformLocation(prog, 'u_refraction'),
       u_beamStrength: gl.getUniformLocation(prog, 'u_beamStrength'),
+      u_hasSecondary: gl.getUniformLocation(prog, 'u_hasSecondary'),
+      u_scrollImpulse: gl.getUniformLocation(prog, 'u_scrollImpulse'),
       u_accent: gl.getUniformLocation(prog, 'u_accent'),
       u_accentAlt: gl.getUniformLocation(prog, 'u_accentAlt'),
     }
 
-    let imgW = 1600
-    let imgH = 900
-    let texLoaded = false
+    let imgWA = 1600
+    let imgHA = 900
+    let imgWB = 1600
+    let imgHB = 900
+    let loadedA = false
+    let loadedB = false
+    const hasSecondary = Boolean(config.secondaryImageSrc)
     let disposed = false
     let rafId = 0
     let lastTs = 0
@@ -246,19 +277,25 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
     resizeObserver?.observe(canvas)
 
     function render(p: number, timeSec: number) {
-      if (disposed || !gl || !prog || !texLoaded || !canvas) return
+      if (disposed || !gl || !prog || !loadedA || !canvas) return
       gl.useProgram(prog)
       gl.bindVertexArray(vao)
       gl.activeTexture(gl.TEXTURE0)
-      gl.bindTexture(gl.TEXTURE_2D, tex)
-      gl.uniform1i(uniforms.u_tex, 0)
+      gl.bindTexture(gl.TEXTURE_2D, texA)
+      gl.activeTexture(gl.TEXTURE1)
+      gl.bindTexture(gl.TEXTURE_2D, loadedB ? texB : texA)
+      gl.uniform1i(uniforms.u_texA, 0)
+      gl.uniform1i(uniforms.u_texB, 1)
       gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height)
-      gl.uniform2f(uniforms.u_imageSize, imgW, imgH)
+      gl.uniform2f(uniforms.u_imageSizeA, imgWA, imgHA)
+      gl.uniform2f(uniforms.u_imageSizeB, loadedB ? imgWB : imgWA, loadedB ? imgHB : imgHA)
       gl.uniform2f(uniforms.u_pointer, pointerRef.current[0], pointerRef.current[1])
       gl.uniform1f(uniforms.u_progress, p)
       gl.uniform1f(uniforms.u_time, timeSec)
       gl.uniform1f(uniforms.u_refraction, config.refraction)
       gl.uniform1f(uniforms.u_beamStrength, config.beamStrength)
+      gl.uniform1f(uniforms.u_hasSecondary, loadedB && hasSecondary ? 1.0 : 0.0)
+      gl.uniform1f(uniforms.u_scrollImpulse, scrollImpulseRef.current)
       gl.uniform3fv(uniforms.u_accent, config.accentRgb)
       gl.uniform3fv(uniforms.u_accentAlt, config.accentAltRgb)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
@@ -266,20 +303,35 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
 
     drawFrameRef.current = (p: number) => render(p, elapsed)
 
-    const img = new window.Image()
-    img.decoding = 'async'
-    img.src = config.imageSrc
-    img.onload = () => {
+    const imgA = new window.Image()
+    imgA.decoding = 'async'
+    imgA.src = config.imageSrc
+    imgA.onload = () => {
       if (disposed || !gl) return
-      imgW = img.naturalWidth || 1600
-      imgH = img.naturalHeight || 900
-      gl.bindTexture(gl.TEXTURE_2D, tex)
+      imgWA = imgA.naturalWidth || 1600
+      imgHA = imgA.naturalHeight || 900
+      gl.bindTexture(gl.TEXTURE_2D, texA)
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-      texLoaded = true
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgA)
+      loadedA = true
       setWebglReady(true)
       syncSize()
       render(progressRef.current, elapsed)
+    }
+
+    if (config.secondaryImageSrc) {
+      const imgB = new window.Image()
+      imgB.decoding = 'async'
+      imgB.src = config.secondaryImageSrc
+      imgB.onload = () => {
+        if (disposed || !gl) return
+        imgWB = imgB.naturalWidth || 1600
+        imgHB = imgB.naturalHeight || 900
+        gl.bindTexture(gl.TEXTURE_2D, texB)
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 1)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgB)
+        loadedB = true
+      }
     }
 
     function tick(ts: number) {
@@ -310,7 +362,8 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
       drawFrameRef.current = null
       cancelAnimationFrame(rafId)
       resizeObserver?.disconnect()
-      gl.deleteTexture(tex)
+      gl.deleteTexture(texA)
+      gl.deleteTexture(texB)
       gl.deleteBuffer(buf)
       gl.deleteVertexArray(vao)
       gl.deleteProgram(prog)
@@ -371,7 +424,6 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       >
-        {/* Crisp photorealistic poster shown immediately while WebGL2 texture streams or if fallback */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={config.imageSrc}
@@ -383,14 +435,14 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
           ref={canvasRef}
           className="reel-canvas"
           role="img"
-          aria-label={`${project.title} realistic cinema motion preview`}
+          aria-label={`${project.title} realistic multi-scene cinema video preview`}
         />
         <div className="reel-film-vignette" aria-hidden="true" />
         {variant === 'hero' && (
           <>
             <div className="reel-hero-badge" aria-hidden="true">
               <span className="reel-rec-dot" />
-              <span>{config.code} · STUDIO REEL</span>
+              <span>{config.code} · {config.secondaryImageSrc ? 'DUAL SCENE REEL' : 'STUDIO REEL'}</span>
             </div>
             <div className="reel-hero-controls">
               <button
@@ -412,7 +464,6 @@ export function ProjectAnimatedVideo({ project, variant, noMotion: propNoMotion,
     )
   }
 
-  // variant === 'player' (interactive Cinema Player on /projects/[slug]#project-media)
   return (
     <div ref={containerRef} className={className ? `reel-player ${className}` : 'reel-player'}>
       <div

@@ -14,9 +14,10 @@ interface ParallaxProjectCardProps {
   index: number
   featured: boolean
   noMotion: boolean
+  scrollImpulse?: number
 }
 
-export function ParallaxProjectCard({ project, index, featured, noMotion }: ParallaxProjectCardProps) {
+export function ParallaxProjectCard({ project, index, featured, noMotion, scrollImpulse = 0 }: ParallaxProjectCardProps) {
   const [flipped, setFlipped] = useState(false)
   const cardRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<number | undefined>(undefined)
@@ -84,7 +85,7 @@ export function ParallaxProjectCard({ project, index, featured, noMotion }: Para
             <div className="parallax-glare" aria-hidden="true" />
             <figure className="project-cover parallax-cover-stage">
               <div className="parallax-cover-bg">
-                <ProjectAnimatedVideo project={project} variant="card" noMotion={noMotion} />
+                <ProjectAnimatedVideo project={project} variant="card" noMotion={noMotion} scrollImpulse={scrollImpulse} />
               </div>
               <div className="parallax-cover-hud">
                 <span className="parallax-serial">#{serial} {featured ? '· FEATURED' : ''}</span>

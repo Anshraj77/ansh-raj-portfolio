@@ -7,6 +7,7 @@ import { projects } from '@/lib/content'
 import { useInteractionPreferences } from './interaction-preferences'
 import { ParallaxProjectCard } from './parallax-project-card'
 import { ProjectAnimatedVideo } from './project-animated-video'
+import { getReelConfig } from '@/lib/project-reel-scenes'
 
 const filters = ['All', 'AI/LLM', 'Machine Learning', 'Full Stack', 'Process/Documentation']
 const galleryProjects = projects.map((project) => ({ ...project, caseUrl: `/projects/${project.slug}` }))
@@ -14,6 +15,7 @@ const galleryProjects = projects.map((project) => ({ ...project, caseUrl: `/proj
 export function ProjectGallery() {
   const [activeFilter, setActiveFilter] = useState('All')
   const [activeIndex, setActiveIndex] = useState(0)
+  const [scrollImpulse, setScrollImpulse] = useState(0)
   const [isDesktopScroll, setIsDesktopScroll] = useState(false)
   const trackRef = useRef<HTMLDivElement>(null)
   const systemReduce = useReducedMotion()
@@ -40,8 +42,25 @@ export function ProjectGallery() {
     offset: ['start start', 'end end'],
   })
 
+  useEffect(() => {
+    // Pre-warm all 7 project reel textures so rotating switches play instantaneously
+    galleryProjects.forEach((p) => {
+      const cfg = getReelConfig(p.slug)
+      const img1 = new window.Image()
+      img1.src = cfg.imageSrc
+      if (cfg.secondaryImageSrc) {
+        const img2 = new window.Image()
+        img2.src = cfg.secondaryImageSrc
+      }
+    })
+  }, [])
+
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     if (!isDesktopScroll || visible.length <= 1) return
+    const quantized = Math.round(latest * 80) / 80
+    if (quantized !== scrollImpulse) {
+      setScrollImpulse(quantized)
+    }
     const next = Math.min(visible.length - 1, Math.max(0, Math.round(latest * (visible.length - 1))))
     if (next !== safeIndex) {
       setActiveIndex(next)
@@ -209,6 +228,7 @@ export function ProjectGallery() {
                     index={safeIndex}
                     featured={false}
                     noMotion={noMotion}
+                    scrollImpulse={scrollImpulse}
                   />
                 )}
               </AnimatePresence>

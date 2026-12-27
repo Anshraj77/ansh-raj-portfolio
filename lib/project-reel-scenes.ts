@@ -2,6 +2,7 @@ export type ReelCameraStyle = 'prism-orbit' | 'caustic-drift' | 'tabletop-dolly'
 
 export type ReelConfig = {
   imageSrc: string
+  secondaryImageSrc?: string
   accent: string
   accentRgb: [number, number, number]
   accentAltRgb: [number, number, number]
@@ -16,23 +17,25 @@ export type ReelConfig = {
 export const projectReelConfigs: Record<string, ReelConfig> = {
   novapryx: {
     imageSrc: '/reels/novapryx.jpg',
+    secondaryImageSrc: '/reels/novapryx-2.jpg',
     accent: '#8b5cf6',
     accentRgb: [0.545, 0.361, 0.965],
     accentAltRgb: [0.22, 0.741, 0.973],
     code: 'NVPX-01',
-    subtitle: 'OPTICAL PRISM · LANGGRAPH + SHA-256 WORKFLOW',
+    subtitle: 'AI PROBLEM SIMULATOR + SUPPORT TEAM DESK',
     camera: 'prism-orbit',
     refraction: 0.015,
     beamStrength: 0.42,
     stageCaptions: [
-      'Intake signal locked · Fit + Budget extraction',
-      'Optical routing through LangGraph state graph',
-      'SHA-256 second-person digest verification',
-      'Idempotent Slack & SMTP dispatch ready',
+      'User submits problem into the interactive AI simulator',
+      'AI engine models scenarios & drafts grounded solutions',
+      'Support engineering team reviews & signs with SHA-256',
+      'Verified answer delivered to the user via Slack & email',
     ],
   },
   ruview: {
     imageSrc: '/reels/ruview.jpg',
+    secondaryImageSrc: '/reels/ruview-2.jpg',
     accent: '#14b8a6',
     accentRgb: [0.078, 0.722, 0.651],
     accentAltRgb: [0.22, 0.741, 0.973],
@@ -50,19 +53,20 @@ export const projectReelConfigs: Record<string, ReelConfig> = {
   },
   whykart: {
     imageSrc: '/reels/whykart.jpg',
+    secondaryImageSrc: '/reels/whykart-2.jpg',
     accent: '#f59e0b',
     accentRgb: [0.961, 0.62, 0.043],
     accentAltRgb: [0.506, 0.549, 0.973],
     code: 'WHYK-03',
-    subtitle: 'TACTILE COMMERCE · ADAPTIVE SIGNAL STUDIO',
+    subtitle: 'ADAPTIVE E-COMMERCE SHOPPING PLATFORM',
     camera: 'tabletop-dolly',
-    refraction: 0.011,
-    beamStrength: 0.34,
+    refraction: 0.012,
+    beamStrength: 0.36,
     stageCaptions: [
-      'Shopper session telemetry via Redis Streams',
-      'Category affinity weighting & gift isolation',
-      'Explainable rank promotion on live catalog',
-      'Simulated checkout & PostgreSQL persistence',
+      'Shopper browses smartphones, headphones & essentials',
+      'Redis Streams capture live shopping preferences',
+      'Explainable feed re-ranks products with gift-mode toggle',
+      'Streamlined mobile cart & simulated order checkout',
     ],
   },
   'careconnect-ai': {
