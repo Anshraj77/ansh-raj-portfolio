@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight, Briefcase, CalendarDays, Download, MapPin, Sparkles } from 'lucide-react'
-import { AmbientScene } from '@/components/ambient-scene'
+import { ArrowUpRight, Briefcase, CalendarDays, Cpu, Download, MapPin, Sparkles } from 'lucide-react'
 import { AuraMeter } from '@/components/aura-meter'
 import { ClashSlider } from '@/components/clash-slider'
 import { ContactDial } from '@/components/contact-dial'
@@ -13,7 +12,6 @@ import { HeroStarfield } from '@/components/hero-starfield'
 import { HeroFocusLines, RoleTicker } from '@/components/kinetic-hero'
 import { LivePortrait } from '@/components/live-portrait'
 import { PageLoading } from '@/components/page-loading'
-import { ProjectBackdrop } from '@/components/project-backdrop'
 import { ProjectGallery } from '@/components/project-gallery'
 import { Recommendations } from '@/components/recommendations'
 import { Reveal } from '@/components/reveal'
@@ -55,19 +53,17 @@ export default function Home() {
 
   return (
     <div className="site-shell home-shell">
-      <AmbientScene />
       <a className="skip-link" href="#main-content">Skip to content</a>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
       <Header />
       <PageLoading />
       <main id="main-content">
-        <section className="hero hero-cyber" aria-labelledby="intro-title">
+        <section className="hero hero-bento" aria-labelledby="intro-title">
           <HeroStarfield />
-          <div className="hero-meteors" aria-hidden="true"><span /><span /><span /></div>
-          <div className="container hero-cyber-grid">
-            <Reveal className="hero-cyber-copy">
+          <div className="container hero-bento-grid">
+            <Reveal className="hero-bento-main">
               <div className="hero-kicker">
-                <span className="availability"><span aria-hidden="true" /> SYS // OPEN TO AI/ML ROLES &amp; CLIENT BUILDS</span>
+                <span className="availability"><span aria-hidden="true" /> OPEN TO AI/ML ROLES &amp; CLIENT BUILDS</span>
                 <span className="hero-loc"><MapPin size={13} aria-hidden="true" /> {site.location}</span>
               </div>
               <h1 id="intro-title" className="display hero-cyber-title">{site.name}</h1>
@@ -86,24 +82,31 @@ export default function Home() {
                 </a>
               </div>
               <div className="hero-element-row">
-                <span className="hero-element-hint"><Sparkles size={12} aria-hidden="true" /> VFX Aura:</span>
+                <span className="hero-element-hint"><Sparkles size={12} aria-hidden="true" /> Studio Palette:</span>
                 <ElementSwitcher />
               </div>
             </Reveal>
 
-            <Reveal delay={0.1} className="hero-cyber-stage">
-              <HeroFocusLines />
-              <div className="hero-orbit" aria-hidden="true" />
-              <LivePortrait />
-              <div className="hero-float-badge hero-float-top" aria-hidden="true">
-                <b>0–100</b>
-                <span>NovaPryx Engine</span>
+            <div className="hero-bento-side">
+              <Reveal delay={0.08} className="hero-bento-portrait">
+                <HeroFocusLines />
+                <div className="hero-orbit" aria-hidden="true" />
+                <LivePortrait />
+                <span className="hero-status-pill"><span aria-hidden="true" /> Interactive VFX Studio</span>
+              </Reveal>
+              <div className="hero-bento-tiles">
+                <Link className="hero-mini-tile" href="/projects/novapryx">
+                  <span className="hero-mini-tag"><Cpu size={12} aria-hidden="true" /> FEATURED</span>
+                  <b>NovaPryx</b>
+                  <span>LangGraph + FastAPI + RLS</span>
+                </Link>
+                <Link className="hero-mini-tile" href="#projects">
+                  <span className="hero-mini-tag"><Sparkles size={12} aria-hidden="true" /> SHOWCASE</span>
+                  <b>7 Live Builds</b>
+                  <span>Scroll rotating wheel ↓</span>
+                </Link>
               </div>
-              <div className="hero-float-badge hero-float-bottom" aria-hidden="true">
-                <b>LV.3 MAX</b>
-                <span>Ship-Ready Stack</span>
-              </div>
-            </Reveal>
+            </div>
           </div>
         </section>
 
@@ -136,13 +139,10 @@ export default function Home() {
 
         <section id="projects" className="section selected-work border-t border-line" aria-labelledby="projects-title">
           <div className="container">
-            <div className="projects-intro">
-              <ProjectBackdrop />
-              <div className="section-heading projects-heading">
-                <span className="eyebrow">3D Holographic Showcase</span>
-                <h2 id="projects-title" className="display">Projects</h2>
-                <p>Tilt cards for multi-plane parallax · Flip for pipeline architecture &amp; benchmarks</p>
-              </div>
+            <div className="section-heading projects-heading-studio">
+              <span className="eyebrow">Scroll-Driven Orbital Showcase</span>
+              <h2 id="projects-title" className="display">Rotating Projects</h2>
+              <p>Scroll down to rotate the wheel and inspect each build in 3D holographic parallax — or click any node to jump directly.</p>
             </div>
             <ProjectGallery />
           </div>

@@ -55,7 +55,10 @@ export function Header() {
     <header className={`nav-wrap ${scrolled || open ? 'scrolled' : ''}`}>
       <div className="scroll-track" aria-hidden="true"><div className="scroll-progress" ref={progress} /></div>
       <nav className="container nav" aria-label="Primary navigation">
-        <Link className="brand" href="/" onClick={() => setOpen(false)}><span className="brand-mark" aria-hidden="true">AR</span><span>Ansh Raj</span></Link>
+        <Link className="brand" href="/" onClick={() => setOpen(false)}>
+          <span className="brand-tiles" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span>Ansh Raj</span>
+        </Link>
         <div className="desktop-links">{links.map(([label, href]) => <Link key={label} href={href} aria-current={href === `/#${section}` ? 'location' : undefined}>{label}</Link>)}</div>
         <div className="nav-actions">
           <CommandMenu />
