@@ -14,6 +14,7 @@ import { ProjectGallery } from '@/components/project-gallery'
 import { Recommendations } from '@/components/recommendations'
 import { Reveal } from '@/components/reveal'
 import { SkillKeypad } from '@/components/skill-keypad'
+import { SplatDiorama } from '@/components/splat-diorama'
 import { WorkExplorer } from '@/components/work-explorer'
 import { certifications, education, experiences, notes, now, site, workSteps } from '@/lib/content'
 
@@ -87,6 +88,17 @@ export default function Home() {
               </div>
             </div>
             <ProjectGallery />
+          </div>
+        </section>
+
+        <section id="splat-stage" className="section splat-section border-t border-line" aria-labelledby="splat-title">
+          <div className="container">
+            <Reveal className="section-heading">
+              <span className="eyebrow">WebGL2 Splat Diorama</span>
+              <h2 id="splat-title" className="display">Sculpted in 3D space.</h2>
+              <p>Code-sculpted Gaussian splats sorted back-to-front in real time. Drag or use arrow keys to orbit around each scene.</p>
+            </Reveal>
+            <SplatDiorama />
           </div>
         </section>
 
