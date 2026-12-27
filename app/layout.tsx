@@ -11,6 +11,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} | ${site.title}`, template: '%s | Ansh Raj' },
   description: site.description,
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icon', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }],
+    shortcut: '/favicon.svg',
+  },
   alternates: { canonical: '/' },
   openGraph: { type: 'website', siteName: site.name, title: `${site.name} | ${site.title}`, description: site.description, url: '/' },
   twitter: { card: 'summary_large_image', title: `${site.name} | ${site.title}`, description: site.description },
